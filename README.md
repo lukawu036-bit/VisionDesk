@@ -1,6 +1,6 @@
 # <img src="docs/VisionDesk.png" width="42" height="42" alt="" align="center"> VisionDesk
 
-**Windows 11 x64 · v0.4.0 · English / 简体中文**
+**Windows 11 x64 · v0.5.0 · English / 简体中文**
 
 Scroll a document on the screen you face while you keep typing on the other one. In a game, glance at a guide on your second screen and tilt your head to turn the page. VisionDesk estimates head direction locally with a color webcam.
 
@@ -28,14 +28,18 @@ Extract the entire ZIP and launch **VisionDesk.exe**. The two editions share loc
 
 ## Controls and privacy / 控制与隐私
 
-- **Master starts off.** Ten features have individual switches. You can read the 43 built-in guide pages for 13 games and general use without a camera by turning off gestures and other camera features.
+- **Master starts off.** Eleven features have individual switches. You can read the 43 built-in guide pages for 13 games and general use without a camera by turning off gestures and other camera features.
 - **VisionDesk never locks the PC.** A detected Windows remote session turns sensing off. Switch Master off manually before using third-party remote tools that share the local desktop.
 - **Saving photos is optional and off by default.** The default limit is 100 MB. Storage alerts warn at 90% and at the limit. Saving then pauses until you free space or raise the limit. Existing photos stay on your device.
-- **总开关每次启动时都关闭。** 10 项功能可分别开关。内置 13 款游戏攻略和一份通用指南，共 43 页。关闭体感和其他用到摄像头的功能后，可手动翻阅攻略。
+- **总开关每次启动时都关闭。** 11 项功能可分别开关。内置 13 款游戏攻略和一份通用指南，共 43 页。关闭体感和其他用到摄像头的功能后，可手动翻阅攻略。
 - **VisionDesk 不会锁定电脑。** 检测到 Windows 远程会话时关闭感知。使用共享本地桌面的第三方远控工具前，请手动关闭总开关。
 - **保存照片默认关闭。** 默认上限为 100 MB。容量提醒会在用到 90% 和达到上限时提示清理。空间不足时暂停保存，已有照片不会被自动删除。
 
 ## Updates / 版本更新
+
+**0.5.0** adds **Douyin gestures** for the Windows desktop app. Swipe an open hand or a single finger up for the next video or down for the previous one. Start with [Try it](docs/swipe-en-US.png) to see the detected gesture without changing videos.
+
+**0.5.0** 新增「抖音手势翻视频」。在抖音 Windows 电脑版前台播放时，张开手掌或伸出一根手指，上划看下一条，下划看上一条。可以先点[试手势](docs/swipe-zh-CN.png)练习，不会切换真实视频。
 
 **0.4.0** adds [live calibration feedback](docs/calibration-en-US.png) and four page turn angles (6°, **8°** by default, 10° and 13°). The guide tolerates brief gaps in direction tracking during a nod. Closing the camera releases model resources and pending images.
 

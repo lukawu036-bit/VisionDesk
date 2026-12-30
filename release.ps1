@@ -12,7 +12,8 @@ $files = @(
     'AForge.dll','AForge.Video.dll','AForge.Video.DirectShow.dll',
     'AForge-NOTICE.txt','AForge-GPL-3.0.txt','AForge-LGPL-3.0.txt',
     'models/LICENSE.txt','models/NOTICE.txt','models/face_detection_short_range.onnx',
-    'models/face_mesh_Nx3x192x192.onnx'
+    'models/face_mesh_Nx3x192x192.onnx','models/palm_detection_mediapipe_2023feb.onnx',
+    'models/handpose_estimation_mediapipe_2023feb.onnx'
 )
 $files += @(Get-ChildItem .\guides -File -Filter '*.json' | Sort-Object Name | ForEach-Object { 'guides/' + $_.Name })
 $stage = New-Item -ItemType Directory -Path .\build\packages -Force

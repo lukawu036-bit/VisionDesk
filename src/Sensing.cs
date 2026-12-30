@@ -17,6 +17,11 @@ namespace VisionDesk
         readonly Action deliver;
         readonly Stopwatch time=Stopwatch.StartNew();
         Face face;
+        HandTracker hands;
+        int currentHandSession;
+        long nextHand, followUntil;
+        public volatile int HandSession;
+        public long HandAge(Sample frame){return time.ElapsedMilliseconds-frame.HandTime;}
         Sample sample;
         Bitmap photo;
         bool requested;
@@ -60,16 +65,20 @@ namespace VisionDesk
         }
         void Receive(Bitmap frame) {
             long at=time.ElapsedMilliseconds;
-            if(stopped || (at<next && Volatile.Read(ref shoot)==0 &&
-                (!Detail || at-previous<105 || at>Interlocked.Read(ref burstUntil))) ||
-                Interlocked.Exchange(ref pending,1)!=0) return;
+            int session=HandSession;
+            bool handDue=session!=currentHandSession || (session!=0 && at>=nextHand);
+            bool faceDue=at>=next || Volatile.Read(ref shoot)!=0 ||
+                (Detail && at-previous>=105 && at<=Interlocked.Read(ref burstUntil));
+            if(stopped || (!handDue && !faceDue) || Interlocked.Exchange(ref pending,1)!=0) return;
             lock(gate){
                 if(stopped)return;
                 long t=time.ElapsedMilliseconds;
                 bool manual=Interlocked.Exchange(ref shoot,0)!=0;
                 Sample s;
                 bool detail=Detail;
-                if(Analyze){
+                if(!faceDue && !manual){
+                    s=new Sample{HandOnly=true};
+                }else if(Analyze){
                     if(face==null)face=new Face();
                     s=face.Read(frame,detail);
                 }else{
@@ -77,13 +86,35 @@ namespace VisionDesk
                     s=new Sample();
                 }
                 if(stopped)return;
-                if(s.Present)absent=-1;
-                else if(absent<0)absent=t;
-                int rate=detail?(Eco?240:135):(Eco?550:350);
-                bool idle=absent>=0 && t-absent>5000;
-                if(idle && face!=null)face.ReleaseMesh();
-                previous=t;
-                next=t+(idle?1000:rate);
+                if(!s.HandOnly){
+                    if(s.Present)absent=-1;
+                    else if(absent<0)absent=t;
+                    int rate=detail?(Eco?240:135):(Eco?550:350);
+                    bool idle=absent>=0 && t-absent>5000;
+                    if(idle && face!=null)face.ReleaseMesh();
+                    previous=t;
+                    next=t+(idle?1000:rate);
+                }
+                // A single camera feeds independent schedules. Extra hand
+                // observations never repeat face inference or update timers.
+                if(handDue && session==HandSession){
+                    if(session!=currentHandSession){currentHandSession=session;followUntil=0;}
+                    if(session==0){
+                        if(hands!=null){hands.Dispose();hands=null;}
+                    }else{
+                        s.HandSession=session;s.HandTime=t;
+                        try{
+                            if(hands==null)hands=new HandTracker();
+                            hands.Read(frame,s,t);
+                            if(s.HandKind>0)followUntil=t+650;
+                        }catch(Exception){
+                            if(hands!=null){hands.Dispose();hands=null;}
+                            s.HandKind=-1;
+                        }
+                        nextHand=t+(t<followUntil?(Eco?85:65):(Eco?220:150));
+                    }
+                }
+                if(stopped)return;
                 sample=s;
                 requested=manual;
                 if(manual || (Candidate && s.Present && (s.Jaw>0.28 || s.Smile>=Wide-0.01)))
@@ -94,6 +125,7 @@ namespace VisionDesk
         }
         public Task Stop(){
             stopped=true;
+            HandSession=0;
             Candidate=false;
             Request(false);
             DropPhoto();
@@ -102,7 +134,8 @@ namespace VisionDesk
                 finally {
                     lock(gate){
                         DropPhoto();
-                        if(face!=null){face.Dispose();face=null;}
+                        try{if(hands!=null){hands.Dispose();hands=null;}}
+                        finally{if(face!=null){face.Dispose();face=null;}}
                     }
                 }
             });

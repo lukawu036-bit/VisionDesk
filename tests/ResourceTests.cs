@@ -103,6 +103,39 @@ namespace VisionDesk
             throw new Exception("Missing model unexpectedly loaded");
         }
 
+        static void HandLifecycle(string path, IntPtr initial)
+        {
+            var ui=new Control();
+            Sample sample=null;
+            var sensor=new Sensing(ui,delegate(Sensing sender, Sample result, Bitmap photo, bool manual)
+            {
+                Check(photo==null && !manual,"unexpected photo in gesture mode");
+                sample=result;
+            },(sender,message)=>{throw new Exception(message);});
+            var receive=(Action<Bitmap>)Delegate.CreateDelegate(typeof(Action<Bitmap>), sensor,"Receive");
+            using(var frame=new Bitmap(320,180))
+            {
+                sensor.HandSession=1;
+                receive(frame);ui.Drain();
+                Check(sample.HandSession==1 && sample.HandKind==0 && GetModuleHandle(path)!=IntPtr.Zero,
+                    "idle palm detector");
+                sensor.HandSession=0;
+                receive(frame);ui.Drain();
+                Check(sample.HandSession==0 && GetModuleHandle(path)==initial,"gesture model released on foreground loss");
+                sensor.HandSession=2;
+                receive(frame);
+                sensor.Stop().Wait();
+                ui.Drain();
+                Check(sample.HandSession==0 && GetModuleHandle(path)==initial,"pending gesture discarded on shutdown");
+                using(var pose=new Net("handpose_estimation_mediapipe_2023feb.onnx",224,true))
+                {
+                    var result=pose.Run();
+                    Check(result[0].Length==63 && result[1].Length==1,"hand landmark model");
+                }
+                Check(GetModuleHandle(path)==initial,"hand pose model released");
+            }
+        }
+
         static void RuntimeTests()
         {
             string path = Path.Combine(Environment.SystemDirectory, "onnxruntime.dll");
@@ -136,6 +169,8 @@ namespace VisionDesk
             }
             QueueTest(true, false, true);
             Check(GetModuleHandle(path) == initial, "Stopping the sensor retained the runtime");
+            HandLifecycle(path,initial);
+            Console.WriteLine("PASS hand model loading, window loss and pending observation disposal");
             Console.WriteLine("PASS runtime reload, failed model, overlapping sessions and cross-thread disposal");
         }
 

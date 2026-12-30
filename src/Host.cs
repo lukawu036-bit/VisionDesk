@@ -10,8 +10,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using Timer=System.Windows.Forms.Timer;
-[assembly:System.Reflection.AssemblyVersion("0.4.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("0.4.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.5.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("0.5.0.0")]
 [assembly:System.Reflection.AssemblyProduct("VisionDesk")]
 namespace VisionDesk {
     internal partial class Host : Form {
@@ -142,7 +142,8 @@ namespace VisionDesk {
                 if(calibrating>=0 && Now>=captureAt && (CalibrationSamples==3 || Now>=captureAt+3000)
                     && LocalSession())FinishCalibration(calibrating);
                 if(card!=null && GuideNeedsMotion && motion.Expire(Now))ShowCurrentPage();
-                if((cfg.On("auto") || cfg.On("guide") || cfg.On("scroll")) && Now-latestContext>990){
+                if((cfg.On("auto") || cfg.On("guide") || cfg.On("scroll") || cfg.On("douyin")) &&
+                    (cfg.On("douyin") || Now-latestContext>990)){
                     latestContext=Now;
                     if(RefreshContext())Apply();
                 }
@@ -206,12 +207,14 @@ namespace VisionDesk {
             if(key=="warn"){tier=0;RefreshPhotos();}
             if((key=="posture" && !cfg.Size.HasValue || (key=="jump"||key=="scroll") && !cfg.Calibrated) && cfg.On(key)) Say(L.T("请前往「屏幕与坐姿」完成校准","Open Calibration to finish setup."));
             if(key=="guide" && cfg.On(key))Say(L.T("在「副屏攻略」选择游戏或跟随前台游戏自动匹配","Choose a game in Game guides or match the active game."));
-            if((key=="guide" || key=="scroll" || key=="auto") && master && !test)RefreshContext();
+            if(key=="douyin" && cfg.On(key))Say(L.T("手掌或单指先停稳，再上划或下划。可点「试手势」练习。","Hold a hand or finger still, then swipe. Use Try it to practice."));
+            if((key=="guide" || key=="scroll" || key=="auto" || key=="douyin") && master && !test)RefreshContext();
             if(key=="obs" && cfg.On(key))Say(L.T("请前往「游戏时刻」检查 OBS 回放缓冲","Check the OBS replay buffer under Highlights."));
             if(key=="timer")track.Pause();
             Save();Apply();
         }
         void Apply(){
+            SyncSwipe();
             bool jump=EnabledFeature("jump") && Work && cfg.Calibrated && DesktopSignals.Screens().Length==2;
             bool posture=EnabledFeature("posture") && Work;
             bool moment=EnabledFeature("moments") && Game;
@@ -220,7 +223,7 @@ namespace VisionDesk {
             if(!Work || !(calibrating==2?EnabledFeature("posture"):CanCalibrate))calibrating=-1;
             bool analyze=EnabledFeature("timer") || detail;
             if(!ActivePhoto && waiting)CancelShot();
-            bool capture=mode!="meeting" && (analyze || (waiting && ActivePhoto));
+            bool capture=mode!="meeting" && (analyze || swipeSession!=0 || (waiting && ActivePhoto));
             if(!moment && obsSaving)CancelObs();
             if(Game==false)track.ResetTrigger();
             if(!capture && sensor!=null){
@@ -233,6 +236,7 @@ namespace VisionDesk {
                 if(waiting)sensor.Request(true);
             }
             if(sensor!=null){
+                sensor.HandSession=swipeSession;
                 sensor.Analyze=analyze;
                 sensor.Detail=detail;
                 sensor.Candidate=moment && ActivePhoto && track.PendingMark;
@@ -256,6 +260,8 @@ namespace VisionDesk {
         void Accept(Sensing source,Sample s,Bitmap frame,bool manual){
             if(source!=sensor || !LocalSession())return;
             arrival=Now;
+            if(s.HandSession!=0)AcceptSwipe(source,s);
+            if(s.HandOnly || source!=sensor)return;
             bool marked=track.Update(s,Now,cfg,Work,Game);
             source.Candidate=Game && cfg.On("moments") && ActivePhoto && track.PendingMark;
             if(calibrating>=0 && arrival>=captureAt-1300)calibration.Add(s,arrival);

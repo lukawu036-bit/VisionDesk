@@ -8,6 +8,14 @@ namespace VisionDesk
     {
         public bool Present;
         public double Size,Yaw,Pitch,Jaw,Smile;
+        public int HandSession {get;set;}
+        public int HandKind {get;set;}
+        public double HandX {get;set;}
+        public double HandY {get;set;}
+        public double HandSize {get;set;}
+        public double Aspect {get;set;}
+        public long HandTime {get;set;}
+        public bool HandOnly {get;set;}
     }
 
     // x64, single inference owner. Each session holds one OS loader reference.
@@ -79,7 +87,7 @@ namespace VisionDesk
         public readonly int Side;
         public P Input {get;private set;}
         Infer run;
-        public Net(string filename, int side)
+        public Net(string filename, int side, bool channelsLast=false)
         {
             if(side<1) throw new ArgumentOutOfRangeException("side");
             int elements=checked(3*side*side);
@@ -106,7 +114,8 @@ namespace VisionDesk
                 output=new float[count][];
                 for(int i=0;i<count;i++) Check(Fn<Name>(Slot.SessionGetOutputName)(session,i,allocator,out names[i]));
                 // Allocate the input in the tensor, so ReleaseValue frees it immediately.
-                Check(Fn<Tensor>(Slot.CreateTensorAsOrtValue)(allocator,new long[]{1,3,side,side},4,1,out inputs[0]));
+                long[] shape=channelsLast?new long[]{1,side,side,3}:new long[]{1,3,side,side};
+                Check(Fn<Tensor>(Slot.CreateTensorAsOrtValue)(allocator,shape,4,1,out inputs[0]));
                 Check(Fn<Get>(Slot.GetTensorMutableData)(inputs[0],out n));
                 Input=n;
                 // Preserve the zero input of a newly constructed Net for standalone runs.

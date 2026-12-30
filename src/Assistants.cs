@@ -17,7 +17,7 @@ namespace VisionDesk {
         long pageChangedAt,guideLoadedAt=-5000;
         int secondary=-1;
         Rectangle guideArea;
-        bool ScreenTracking {get{return EnabledFeature("jump") || (EnabledFeature("scroll") && secondary>=0 && frontType!="game" && frontType!="meeting");}}
+        bool ScreenTracking {get{return EnabledFeature("jump") || (EnabledFeature("scroll") && swipeSession==0 && secondary>=0 && frontType!="game" && frontType!="meeting");}}
         bool CanCalibrate {get{return EnabledFeature("jump") || EnabledFeature("scroll") || (EnabledFeature("guide") && cfg.GuideMotion);}}
         bool GuideOn {get{return Game && EnabledFeature("guide") && secondary>=0 && !quitting;}}
         bool GuideNeedsMotion {get{return GuideOn && cfg.GuideMotion && cfg.Calibrated;}}
@@ -64,7 +64,7 @@ namespace VisionDesk {
             string oldMode=mode,oldId=detected,prior=frontType;
             bool useGuide=EnabledFeature("guide"), useWheel=EnabledFeature("scroll");
             if(!useGuide){detected="";if(page!=5)guides=null;}
-            if(!cfg.On("auto") && !useGuide && !useWheel)return false;
+            if(!cfg.On("auto") && !useGuide && !useWheel && !cfg.On("douyin"))return SetSwipeWindow(IntPtr.Zero);
             string exe;IntPtr window;
             string current=DesktopSignals.Context(out exe,out window);
             if(useGuide){
@@ -76,9 +76,10 @@ namespace VisionDesk {
             }
             if(current!="self" && cfg.On("auto"))mode=current;
             frontType=current;
-            bool changed=false;
+            bool changed=SetSwipeWindow(EnabledFeature("douyin") && Work && DouyinWindow.IsClient(exe)
+                && DouyinWindow.Ready(window)?window:IntPtr.Zero);
             if(useWheel || useGuide)
-                changed=DetectDisplays(current=="game"?window:IntPtr.Zero,Game && current!="game");
+                changed=DetectDisplays(current=="game"?window:IntPtr.Zero,Game && current!="game") || changed;
             return changed || oldMode!=mode || oldId!=detected || (useWheel && prior!=current);
         }
         GameGuide SelectedGuide(){
@@ -153,7 +154,7 @@ namespace VisionDesk {
             card.Present(guideArea,info.Name,p.Title,p.Text,uri==null?"":uri.Host,n,info.Pages.Length,!GuideNeedsMotion || motion.Bright,GuideHint());
         }
         void SyncAssistants(){
-            bool canRoute=EnabledFeature("scroll") && Work && cfg.Calibrated && secondary>=0 &&
+            bool canRoute=EnabledFeature("scroll") && Work && swipeSession==0 && cfg.Calibrated && secondary>=0 &&
                 frontType!="game" && frontType!="meeting" && sensor!=null && !test && !quitting;
             if(!canRoute){
                 if(wheel!=null){wheel.Dispose();wheel=null;}

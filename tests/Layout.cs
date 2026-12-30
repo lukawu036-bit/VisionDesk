@@ -111,6 +111,22 @@ namespace VisionDesk {
                 using(var bmp=new Bitmap(size.Width,size.Height)){
                     using(var canvas=Graphics.FromImage(bmp))Draw(canvas,size);
                     bmp.Save(Path.Combine(dir,"Page"+i+".png"));
+                    if(page==0){
+                        foreach(var f in Feature.All){
+                            var card=hits.Last(z=>z.Caption==f.Name);
+                            if(card.Area.Bottom>high-32 || card.Area.Height*scale<40 ||
+                               hits.Any(z=>z!=card && z.Area.IntersectsWith(card.Area)))
+                                throw new Exception("Dashboard feature bounds: "+f.Key);
+                        }
+                        var swipe=hits.Single(z=>z.Caption==Feature.All.Single(f=>f.Key=="douyin").Name);
+                        var trial=hits.Single(z=>z.Caption==L.T("试手势","Try it"));
+                        Func<RectangleF,int> atCenter=area=>Under(new Point((int)((area.Left+area.Width/2)*scale),
+                            (int)((area.Top+area.Height/2)*scale)));
+                        if(swipe.Extra.IsEmpty || swipe.Extra.IntersectsWith(trial.Area) || swipe.Extra.Right>wide ||
+                           atCenter(swipe.Area)!=hits.IndexOf(swipe) || atCenter(swipe.Extra)!=hits.IndexOf(swipe) ||
+                           atCenter(trial.Area)!=hits.IndexOf(trial))
+                            throw new Exception("Gesture practice must be separate from the toggle.");
+                    }
                     if(i==0){
                         foreach(var f in Feature.All){
                             var item=hits.Last(z=>z.Caption==f.Name);
@@ -139,7 +155,7 @@ namespace VisionDesk {
                     foreach(var item in hits) if(item.Area.Right*scale>size.Width+.1 || item.Area.Bottom*scale>size.Height+.1)throw new Exception(item.Caption);
                 }
             }
-            Console.WriteLine("UI: 9 renders, 10 independently toggled features, 5 capacity checks, master off/on/off (no camera).");
+            Console.WriteLine("UI: 9 renders, {0} independently toggled features, 5 capacity checks, master off/on/off (no camera).",Feature.All.Length);
             TestAssistants(dir);
         }
     }

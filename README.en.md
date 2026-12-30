@@ -1,4 +1,4 @@
-# VisionDesk 0.4.0 user guide
+# VisionDesk 0.5.0 user guide
 
 VisionDesk uses a color webcam to estimate when you're at your desk and which screen you're facing. Scroll a reference document while typing on another screen, turn a game guide page with a nod, or just track time at your desk. **The master switch is off every time you start the app. Stepping away pauses the timer. VisionDesk never locks your PC.**
 
@@ -13,7 +13,7 @@ VisionDesk has been verified only on **Windows 11 x64** with .NET Framework 4.8 
 
 ## First run
 
-- On the **Dashboard**, choose your features, then turn on **Master** at the top right. Only **Desk timer**, **Auto mode** and **Storage alerts** are selected on a fresh profile. **Save photos** starts off.
+- On the **Dashboard**, choose your features, then turn on **Master** at the top right. Only **Desk timer**, **Auto mode** and **Storage alerts** are selected on a fresh profile. **Save photos** and **Douyin gestures** start off.
 - Select **Work**, **Gaming** or **Meeting** at the top right. Choosing a mode manually disables automatic switching. Auto mode uses the foreground application and full-screen state, so it can misclassify a window. If you switch between documents during a call, select Meeting manually to free the camera for your meeting app.
 - Minimize to the system tray. Double-click the tray icon to restore the dashboard. Right-click for the master switch and the exit command. Closing the main window exits VisionDesk. Use Tab to move between buttons, Space or Enter to select and Esc to return to the dashboard.
 
@@ -22,6 +22,16 @@ VisionDesk has been verified only on **Windows 11 x64** with .NET Framework 4.8 
 VisionDesk leaves your power, sleep, audio, network and Remote Desktop settings alone. Existing Windows sleep and lock policies still apply. VisionDesk switches Master off when it detects a Windows remote session, a disconnected console or a locked session. Turn it back on manually when you return.
 
 Some third-party remote control tools share the local console. Windows may report those connections as local. **Turn Master off before using these tools.**
+
+## Douyin gestures
+
+1. Choose **Automatic** or **Work** on the dashboard. Enable **Douyin gestures** and **Master**. A single screen and a color webcam are enough. Screen calibration is optional.
+2. Select **Try it**. Show one open hand or raise one finger. Keep the whole hand in view and hold still until the indicator says you are ready. Move vertically about a hand's length over half a second. **Swipe up for the next video and down for the previous one.** With one finger raised, VisionDesk tracks the fingertip. Lower your hand or return to the starting position and pause before repeating.
+3. Close practice and bring the video feed in the Douyin Windows app to the foreground. While the practice window is open, gestures only update the preview. Switching apps, choosing Gaming or Meeting manually, or turning off either switch pauses video control.
+
+This feature targets the Douyin desktop app (`douyin.exe`) only. Browser tabs are excluded. Each recognized swipe sends one wheel event to the video area. Keep the player visible and close comments, search panels and overlays. The effect of a wheel event depends on the current page layout. VisionDesk leaves the pointer and focus in place and pauses Smart scrolling during gesture control.
+
+Gesture processing is local and saves no images. Without a hand in view, only the palm detector runs for this feature. After about three seconds without a hand, the landmark model is released. Leaving Douyin and practice releases the gesture models. Other enabled features may still use the webcam.
 
 ## Work across two screens
 

@@ -12,3 +12,15 @@ https://github.com/yakhyo/mediapipe-face-mesh-onnx/releases/tag/weights
 SHA-256
 2f2689b040becf555706d2cb978d2f0e3296ea82413734fba9a856c66c5f2b17  face_detection_short_range.onnx
 3ca77cf59c18e4da0eccb46695bf604683fa564253e3385892981a5c274fb10f  face_mesh_Nx3x192x192.onnx
+
+MediaPipe palm detector and hand landmark models
+Copyright The MediaPipe Authors / Google and OpenCV Zoo contributors
+OpenCV Zoo ONNX exports, unmodified, Apache License 2.0 (LICENSE.txt)
+https://github.com/opencv/opencv_zoo/tree/main/models/palm_detection_mediapipe
+https://github.com/opencv/opencv_zoo/tree/main/models/handpose_estimation_mediapipe
+https://huggingface.co/opencv/palm_detection_mediapipe
+https://huggingface.co/opencv/handpose_estimation_mediapipe
+
+SHA-256
+78ff51c38496b7fc8b8ebdb6cc8c1abb02fa6c38427c6848254cdaba57fcce7c  palm_detection_mediapipe_2023feb.onnx
+db0898ae717b76b075d9bf563af315b29562e11f8df5027a1ef07b02bef6d81c  handpose_estimation_mediapipe_2023feb.onnx

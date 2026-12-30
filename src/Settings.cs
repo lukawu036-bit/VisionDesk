@@ -25,7 +25,8 @@ namespace VisionDesk
             new Feature("moments",L.T("游戏时刻","Game highlights"),L.T("标记大笑或张嘴的瞬间","Mark smiles and open-mouth reactions"),"game",4),
             new Feature("obs",L.T("OBS 回放","OBS replay"),L.T("标记时请求保存游戏片段","Request a replay for each highlight"),"play",5),
             new Feature("photos",L.T("保存照片","Save photos"),L.T("手动拍照或随游戏标记保存","Take photos or save with highlights"),"camera",1),
-            new Feature("warn",L.T("容量提醒","Storage alerts"),L.T("接近上限时提醒清理","Warn when storage is nearly full"),"drive",0,true)
+            new Feature("warn",L.T("容量提醒","Storage alerts"),L.T("接近上限时提醒清理","Warn when storage is nearly full"),"drive",0,true),
+            new Feature("douyin",L.T("抖音手势翻视频","Douyin gestures"),L.T("抖音电脑版在前台时，手掌或单指上划看下一条，下划看上一条。","In Douyin, swipe a hand or finger up for next, down for previous."),"swipe",4)
         };
     }
     internal class Mark {

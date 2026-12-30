@@ -59,7 +59,7 @@ namespace VisionDesk
             "Arc", "Zen", "Chromium", "QQBrowser", "360chrome", "360se", "Steam", "steamwebhelper", "Discord",
             "wallpaper32", "wallpaper64", "obs64", "mstsc", "msrdc", "AnyDesk", "TeamViewer", "RustDesk",
             "Parsec", "Moonlight", "PowerPnt", "WINWORD", "Excel", "wpp", "wps", "Acrobat", "AcroRd32",
-            "Code", "devenv", "WindowsTerminal", "vlc", "mpv", "PotPlayerMini64", "MediaPlayer", "Video.UI"
+            "Code", "devenv", "WindowsTerminal", "vlc", "mpv", "PotPlayerMini64", "MediaPlayer", "Video.UI", "douyin"
         };
 
         // Only the classification and executable basename leave this component.

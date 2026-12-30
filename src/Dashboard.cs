@@ -14,15 +14,20 @@ namespace VisionDesk {
         static readonly string[] nav={"home","screen","game","photos","settings","book"};
         static readonly int[] order={0,1,5,2,3,4};
         static string ModeName(string m){return m=="game"?L.T("游戏","Gaming"):m=="meeting"?L.T("会议","Meeting"):L.T("办公","Work");}
-        class Hit {public RectangleF Area;public Action Click;public string Caption;}
+        class Hit {public RectangleF Area,Extra;public Action Click;public string Caption;}
         readonly List<Hit> hits=new List<Hit>();
         int focus=-1,hover=-1;
         float scale=1,wide,high,X=221,W;
         Bitmap scene;
-        void Zone(float x,float y,float w,float h,string name,Action click){
-            hits.Add(new Hit{Area=new RectangleF(x,y,w,h),Click=click,Caption=name});
+        void Zone(float x,float y,float w,float h,string name,Action click,RectangleF extra=default(RectangleF)){
+            hits.Add(new Hit{Area=new RectangleF(x,y,w,h),Extra=extra,Click=click,Caption=name});
         }
-        int Under(Point p){return hits.FindIndex(b=>b.Area.Contains(p.X/scale,p.Y/scale));}
+        int Under(Point p){
+            float x=p.X/scale,y=p.Y/scale;
+            for(int i=0;i<hits.Count;i++)
+                if(hits[i].Area.Contains(x,y) || hits[i].Extra.Contains(x,y))return i;
+            return -1;
+        }
         protected override void OnMouseMove(MouseEventArgs e){
             int n=Under(e.Location);
             if(n!=hover){hover=n;Cursor=n>=0?Cursors.Hand:Cursors.Default;Invalidate();}
@@ -114,9 +119,11 @@ namespace VisionDesk {
             if(page==4)Options();
             if(page==5)GuidePanel();
             if(focus>=0 && focus<hits.Count) {
-                var b=hits[focus].Area;Box(b.X-2,b.Y-2,b.Width+4,b.Height+4,12,Color.Transparent,green);
+                var hit=hits[focus];
+                var b=hit.Extra.IsEmpty?hit.Area:hit.Extra;
+                Box(b.X-2,b.Y-2,b.Width+4,b.Height+4,12,Color.Transparent,green);
             }
-            if(Now<noticeUntil){
+            if(page!=0 && Now<noticeUntil){
                 float width=Math.Min(W,Math.Max(305,notice.Length*15+48));
                 Box(X+(W-width)/2,high-64,width,44,12,ink);
                 Txt(notice,X+(W-width)/2+10,high-54,14,white,false,width-20,1);
@@ -140,37 +147,60 @@ namespace VisionDesk {
             Txt(value,X+21,y+30,41,white,true,336,0,"Segoe UI");
             Dot(X+34,y+116,4.5f,sensor==null?C("A3BEBA"):C("9CF7BB"));
             string state=remote?L.T("远程会话 · 感知已关闭","Remote session · Sensing off"):!master?L.T("总开关已关闭","Master switch off"):mode=="meeting"?L.T("会议模式 · 摄像头已释放","Meeting mode · Camera released"):sensor==null?L.T("摄像头未启用","Camera off"):
+            swipeSession!=0?(practicing?L.T("手势练习中","Practicing gestures"):L.T("抖音手势识别中","Douyin gestures active")):
             !sensor.Analyze?L.T("拍照待命","Camera ready"):track.Present(Now)?L.T("在座","At your desk"):Now-arrival>2200?L.T("正在等待画面","Waiting for video"):L.T("未检测到人脸","No face detected");
             Txt(state,X+45,y+104,14,white,false,245);
             if(track.Elapsed>0){
                 Txt(L.T("重置","Reset"),X+129,y+15,13,C("C7EBDC"),false,50);
                 Zone(X+124,y+12,52,26,L.T("重置计时","Reset timer"),()=>{track.Elapsed=0;Invalidate();});
             }
-            Title(L.T("功能开关","Features"),242);
-            Txt(master?L.T("按当前模式运行","Features follow the current mode"):L.T("总开关关闭时，仍可调整各项偏好","You can change settings while the master switch is off."),X+200,246,13,muted,false,W-200,2);
+            // Keep notifications above the grid, clear of the last switch.
+            if(Now<noticeUntil){
+                Box(X,238,W,35,10,ink);
+                Txt(notice,X+10,244,14,white,false,W-20,1);
+            }else{
+                Title(L.T("功能开关","Features"),242);
+                Txt(master?L.T("按当前模式运行","Features follow the current mode"):L.T("总开关关闭时，仍可调整各项偏好","You can change settings while the master switch is off."),X+200,246,13,muted,false,W-200,2);
+            }
             int selected=0;
-            float bw=(W-14)/2;
+            int rows=(Feature.All.Length+1)/2;
+            float column=(W-14)/2,spacing=Math.Min(78,(high-314)/rows),height=spacing-8;
             for(int i=0;i<Feature.All.Length;i++){
                 var f=Feature.All[i]; bool on=cfg.On(f.Key);if(on)selected++;
-                float xx=X+i%2*(bw+14),yy=282+i/2*78;
-                Box(xx,yy,bw,68,13,white,hover==hits.Count?C("70B7A8"):line);
-                Box(xx+17,yy+14,40,40,12,C(tints[f.Color]));
-                Glyph(f.Glyph,xx+26,yy+23,22,C(tones[f.Color]));
-                Txt(f.Name,xx+71,yy+9,16,ink,true,bw-147);
+                float bw=i%2==0 && i+1==Feature.All.Length?W:column;
+                float xx=X+i%2*(column+14),yy=282+i/2*spacing,mid=yy+height/2;
+                Box(xx,yy,bw,height,13,white,hover==hits.Count?C("70B7A8"):line);
+                Box(xx+17,mid-19,38,38,11,C(tints[f.Color]));
+                Glyph(f.Glyph,xx+25,mid-11,22,C(tones[f.Color]));
+                bool swipe=f.Key=="douyin";
+                float textWidth=bw-(swipe?267:141);
+                Txt(f.Name,xx+69,mid-24,16,ink,true,textWidth);
                 string hint=f.Hint;
                 if(on && (f.Key=="jump"||f.Key=="scroll") && !cfg.Calibrated)hint=L.T("请先校准左右屏幕","Calibrate both screens first");
                 if(on && f.Key=="scroll" && scrollFailed)hint=L.T("暂不可用 · 保留原滚动","Unavailable · Normal scrolling");
+                if(swipe && on && master){
+                    if(!Work)hint=L.T("请切换到自动或办公模式。","Select Automatic or Work mode.");
+                    else if(swipePreview!=null)hint=L.T("练习窗口打开时，不会切换真实视频。","Close the practice window to control Douyin.");
+                    else if(swipeSession==0)hint=L.T("等待抖音电脑版切到前台 · 上划下一条，下划上一条","Waiting for Douyin on Windows. Up for next, down for previous.");
+                }
                 if(on && f.Key=="guide" && master)hint=!Game?L.T("等待游戏模式","Waiting for Gaming mode"):secondary<0?L.T("需要两台并排显示器","Two side-by-side screens required"):L.T("攻略卡已在副屏显示","Guide open on second screen");
                 if(on && f.Key=="posture" && !cfg.Size.HasValue)hint=L.T("请先校准正常坐姿","Set your usual posture first");
                 if(on && f.Key=="obs" && !cfg.On("moments"))hint=L.T("需同时开启游戏时刻","Enable Game highlights first");
                 if(f.Key=="warn")hint=L.T("使用达 90% 和 100% 时提醒","Alerts at 90% and 100%");
                 if(f.Key=="photos" && full)hint=L.T("容量已满 · 暂停保存","Storage full · Saving paused");
-                Txt(hint,xx+71,yy+35,13,muted,false,bw-141);
-                Switch(xx+bw-58,yy+22,on);
-                Zone(xx,yy,bw,68,f.Name,()=>Toggle(f.Key));
+                Txt(hint,xx+69,mid+1,13,muted,false,textWidth);
+                Switch(xx+bw-58,mid-11.5f,on);
+                if(swipe){
+                    // Both the label and the switch toggle this single option.
+                    // The practice button between them has its own keyboard stop.
+                    float end=xx+bw;
+                    Zone(xx,yy,bw-188,height,f.Name,()=>Toggle(f.Key),new RectangleF(end-69,mid-21,64,42));
+                    Btn(L.T("试手势","Try it"),end-180,mid-18,98,StartSwipeTest);
+                }else Zone(xx,yy,bw,height,f.Name,()=>Toggle(f.Key));
             }
-            Txt(L.T("已选择 "+selected+" 项",selected+" selected"),X,673,12,muted,false,130);
-            Txt(sensor==null?L.T("摄像头未启用","Camera off"):L.T("摄像头使用中","Camera on"),X+135,673,12,muted,false,W-135,2);
+            float footer=283+rows*spacing;
+            Txt(L.T("已选择 "+selected+" 项",selected+" selected"),X,footer,12,muted,false,130);
+            Txt(sensor==null?L.T("摄像头未启用","Camera off"):L.T("摄像头使用中","Camera on"),X+135,footer,12,muted,false,W-135,2);
         }
         string CalibrationButton(int side,string label,long now){
             if(calibrating!=side)return label;

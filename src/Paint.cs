@@ -58,6 +58,10 @@ namespace VisionDesk {
                     case "game":g.DrawBeziers(p,new PointF[]{new PointF(12,6),new PointF(8,6),new PointF(5,3),new PointF(3,11),new PointF(0,23),new PointF(5,21),new PointF(9,16),new PointF(11,16),new PointF(13,16),new PointF(15,16),new PointF(19,21),new PointF(24,23),new PointF(21,11),new PointF(19,3),new PointF(16,6),new PointF(12,6)});PathLine(p,6,11,10,11);PathLine(p,8,9,8,13);Dot(17,10,1.2f,c);Dot(15,12,1.2f,c);break;
                     case "camera": PathLine(p,4,7,7,7,9,4,15,4,17,7,20,7,22,9,22,18,20,20,4,20,2,18,2,9,4,7);g.DrawEllipse(p,8.3f,9.3f,7.4f,7.4f);break;
                     case "play":using(var z=Round(2,4,20,16,4))g.DrawPath(p,z);PathLine(p,10,8.5f,15,12,10,15.5f,10,8.5f);break;
+                    case "swipe":
+                        using(var z=Round(3,6,18,12,3))g.DrawPath(p,z);
+                        PathLine(p,10,9.5f,14.5f,12,10,14.5f,10,9.5f);
+                        PathLine(p,9,3,12,1,15,3);PathLine(p,9,21,12,23,15,21);break;
                     case "drive":PathLine(p,2,14,5,5,19,5,22,14);using(var z=Round(2,13,20,7,2))g.DrawPath(p,z);Dot(17,16.5f,1,c);Dot(14,16.5f,1,c);break;
                     case "photos":using(var z=Round(3,3,18,18,3))g.DrawPath(p,z);g.DrawEllipse(p,7,7,3.5f,3.5f);PathLine(p,4,18,9,13,12,16,17,11,21,15);break;
                     case "settings":for(int i=0;i<3;i++){float a=i==1?8:16,j=5+i*7;PathLine(p,3,j,a-2.5f,j);g.DrawEllipse(p,a-2.5f,j-2.5f,5,5);PathLine(p,a+2.5f,j,21,j);}break;

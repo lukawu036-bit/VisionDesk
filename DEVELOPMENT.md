@@ -1,4 +1,4 @@
-# VisionDesk 0.4.0 development and packaging
+# VisionDesk 0.5.0 development and packaging
 
 [English user guide](README.en.md) · [简体中文使用指南](README.zh-CN.md) · [Guide integration](guides-api.en.md) · [攻略接入指南](guides-api.md)
 
@@ -41,7 +41,9 @@ These workloads reuse a still image. They exclude real camera capture, driver co
 - Keep feature keys in `Settings.cs` stable and new optional features off by default. Preserve existing preferences and migrate the schema version when necessary. Master, the OBS password and live sensor state stay out of the settings file.
 - `Host.cs` owns mode changes, resource lifetimes and session checks. Exercise each individual switch, the master switch and remote-session shutdown. Absence only pauses the timer. Do not add system locking, sleep, muting, network changes or automatic window actions to that path.
 - Put both interface labels in `L.T(zh, en)`. `Language.cs` reads `language.txt` once at startup. The packages share one binary and use `zh-CN` or `en-US`. The selected package supplies the matching `guides` folder. Both editions share the current Windows account's local data. Run only one edition at a time.
-- `Dashboard.cs`, `GuidePanel.cs`, `Menus.cs` and `Paint.cs` handle interaction and layout. Check both languages and keyboard navigation. The dashboard fits ten feature switches. Add scrolling or pagination before adding more.
+- `Dashboard.cs`, `GuidePanel.cs`, `Menus.cs` and `Paint.cs` handle interaction and layout. Check both languages and keyboard navigation. The dashboard fits eleven switches. Its final row has independent hit targets for practice and the gesture switch.
+- `Douyin.cs` owns gesture sessions. Window changes, leaving Work mode or turning off the feature invalidate pending observations. `DouyinWindow.cs` checks the active desktop client, local session, window ownership and target coordinates before posting one signed wheel event. There is no global input fallback. `SwipePreview.cs` only visualizes numeric observations.
+- `Palm.cs` and `HandTracker.cs` use the two OpenCV Zoo models on demand. The worker samples hands separately from face tracking. `SwipeMotion.cs` requires a settled hand, a consistent pose and a vertical swipe, then applies an 850 ms cooldown. Run the synthetic gesture tests and both language layouts before each release. Live video checks need a local user and are excluded from CI.
 - `Camera.cs` uses visible-light cameras. `Sensing.cs` keeps one pending delivery. Near a page turn it samples more frequently for up to 480 ms. A sustained tilt cannot extend this burst. `Face.cs` releases the mesh after five seconds without a face. `Net.cs` writes directly to a reused tensor and holds one Windows loader reference to the system runtime per session. Release the session and its native buffers before releasing that reference. Keep frames out of logs.
 - `ResourceTests.cs` exercises pending image disposal with synthetic frames and a simulated UI queue. On hosts with the system ONNX Runtime it also checks load failures, repeated model lifecycles, overlapping inference sessions and shutdown from a worker thread.
 - `PhotoStore.cs` saves only with permission. The photo quota applies even if warnings are disabled. `Replay.cs` talks only to local OBS on port 4455. Keep credentials in memory.

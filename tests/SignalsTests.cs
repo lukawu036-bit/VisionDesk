@@ -16,7 +16,7 @@ namespace VisionDesk
         {
             foreach (string name in new[] { "Zoom", "Teams", "MS-Teams", "wemeetapp" })
                 Verify(DesktopSignals.Classify(name + ".exe", true) == "meeting", name);
-            foreach (string name in new[] { "explorer", "Chrome", "msedge", "Firefox", "PowerPnt", "mstsc", "Steam" })
+            foreach (string name in new[] { "explorer", "Chrome", "msedge", "Firefox", "PowerPnt", "mstsc", "Steam", "Douyin" })
                 Verify(DesktopSignals.Classify(name + ".exe", true) == "work", name);
             Verify(DesktopSignals.Classify("VisionDesk.exe", true) == "self", "self");
             Verify(DesktopSignals.Classify("StardewModdingAPI.exe", false) == "game", "modded game");
