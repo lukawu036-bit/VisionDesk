@@ -1,4 +1,4 @@
-// Build with src/GuideWindow.cs, System.Drawing and System.Windows.Forms.
+// Build with src/GuideWindow.cs, src/Language.cs, System.Drawing and System.Windows.Forms.
 // Exercises only this test's own off-screen form, never the user's input devices.
 using System;
 using System.Drawing;
@@ -46,9 +46,20 @@ namespace VisionDesk
         static void Draw(GuideWindow card, Rectangle area, bool bright)
         {
             card.Present(area,"山海旅记","穿过北岸林地，点亮灯塔",Guide,"guide.example.org",2,8,bright,Hint);
-            Check(area.Contains(card.Bounds), "Window outside work area");
-            Check(Math.Abs(card.Left*2+card.Width-area.Left*2-area.Width)<=1, "Horizontal center");
-            Check(Math.Abs(card.Top*2+card.Height-area.Top*2-area.Height)<=1, "Vertical center");
+            // A simulated 4K screen may be larger than the test host's virtual desktop.
+            // Check the full card outline as well as the native window size. WinForms
+            // can clamp the HWND to the host limit after the outline is centered.
+            Size outline;
+            using (var g = card.CreateGraphics()) outline = Rectangle.Round(card.Region.GetBounds(g)).Size;
+            Size limit = SystemInformation.MaxWindowTrackSize;
+            var layout = new Rectangle(card.Location, outline);
+            string details = String.Format(" area={0}, layout={1}, native={2}, limit={3}", area, layout, card.Bounds, limit);
+            Check(area.Contains(card.Bounds) && area.Contains(layout), "Window outside work area" + details);
+            Check(card.Width == outline.Width || card.Width == Math.Min(outline.Width,limit.Width), "Unexpected width" + details);
+            Check(card.Height == outline.Height || card.Height == Math.Min(outline.Height,limit.Height), "Unexpected height" + details);
+            Check(Math.Abs(layout.Left*2+layout.Width-area.Left*2-area.Width)<=1, "Horizontal center" + details);
+            Check(Math.Abs(layout.Top*2+layout.Height-area.Top*2-area.Height)<=1, "Vertical center" + details);
+            if (card.Size != outline) Console.WriteLine("Native host size cap:" + details);
         }
 
         [STAThread]
