@@ -1,0 +1,25 @@
+{
+  "Id": "expedition33",
+  "Name": "光与影：33号远征队",
+  "Processes": [
+    "Expedition33_Steam",
+    "SandFall-Win64-Shipping"
+  ],
+  "Pages": [
+    {
+      "Title": "先闪避，再练招架",
+      "Text": "新敌人的第一套连击只练闪避，数清段数。\n留意停顿后真正挥下武器的那一刻。\n记住节奏后，再把熟悉的招式换成招架。\n同一招反复失误时，先确认自己按早还是按晚。",
+      "Url": "https://news.xbox.com/en-us/2025/04/23/tips-to-get-started-clair-obscur-expedition-33/"
+    },
+    {
+      "Title": "行动点不够用时",
+      "Text": "回合开始先看要放的技能需要多少 AP。\n有剩余时，再用自由瞄准试探明显弱点。\n如果点数已经不够，改用普通攻击积攒。\n下一轮先确认行动顺序，再决定谁先输出。",
+      "Url": "https://news.xbox.com/en-us/2025/04/23/tips-to-get-started-clair-obscur-expedition-33/"
+    },
+    {
+      "Title": "新符纹先带四场",
+      "Text": "拿到新符纹后，先装备着赢下四场战斗。\n精通后，其他队员也能用灵光点启用其被动。\n低消耗的被动优先用点数装备。\n高消耗且常用的效果，可以直接保留原符纹。",
+      "Url": "https://news.xbox.com/en-us/2025/04/23/tips-to-get-started-clair-obscur-expedition-33/"
+    }
+  ]
+}

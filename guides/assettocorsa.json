@@ -1,0 +1,26 @@
+{
+  "Id": "assettocorsa",
+  "Name": "神力科莎",
+  "Processes": [
+    "acs",
+    "acs_x86",
+    "AssettoCorsa"
+  ],
+  "Pages": [
+    {
+      "Title": "找到稳定刹车点",
+      "Text": "练习模式选一辆熟车，固定赛道和天气。\n找一块距离牌，第一圈在牌前直线刹车。\n如果入弯前已滑行很久，下圈稍晚再刹。\n前轮推向弯外时，把刹车点往回挪。",
+      "Url": "https://steamcommunity.com/app/244210/guides/"
+    },
+    {
+      "Title": "把速度带上直道",
+      "Text": "选一条长直道，重点练前一个弯。\n入弯时略早减速，让车头对准出口。\n方向盘回正多少，油门就跟着加多少。\n用直道末端的车速判断哪条走线更快。",
+      "Url": "https://steamcommunity.com/app/244210/guides/"
+    },
+    {
+      "Title": "调校前做一次对照",
+      "Text": "保存默认调校，先跑三圈有效圈。\n记录慢弯、中速弯、高速弯中最难的一处。\n只改一个参数，再用相同油量跑三圈。\n比较中间那圈的成绩和弯中修正次数。",
+      "Url": "https://steamcommunity.com/app/244210/guides/"
+    }
+  ]
+}

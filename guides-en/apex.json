@@ -1,0 +1,25 @@
+{
+  "Id": "apex",
+  "Name": "Apex Legends",
+  "Processes": [
+    "r5apex_dx12",
+    "r5apex"
+  ],
+  "Pages": [
+    {
+      "Title": "Regroup after landing",
+      "Text": "Ping your drop and loot nearby bins.\nMark spare weapons and shield cells.\nRequest ammo from your inventory.\nSpot a squad? Ping it and regroup.",
+      "Url": "https://help.ea.com/en/articles/apex-legends/how-to-play/"
+    },
+    {
+      "Title": "Plan your next rotation",
+      "Text": "Check the next ring and its timer.\nPing a route with loot and a meetup spot.\nClose gaps between teammates first.\nHear shots? Rotate early or detour.",
+      "Url": "https://help.ea.com/en/articles/apex-legends/how-to-play/"
+    },
+    {
+      "Title": "Lag or a missed shot?",
+      "Text": "Enable Performance Display in Settings.\nWatch FPS in the Firing Range.\nRubber-banding? Check ping and packet loss.\nRule out lag before changing sensitivity.",
+      "Url": "https://help.ea.com/en/articles/apex-legends/troubleshoot-ping-packet-loss-lag/"
+    }
+  ]
+}

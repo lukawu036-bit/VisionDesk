@@ -1,0 +1,25 @@
+{
+  "Id": "rdr2",
+  "Name": "Red Dead Redemption 2",
+  "Processes": [
+    "RDR2",
+    "PlayRDR2"
+  ],
+  "Pages": [
+    {
+      "Title": "Check your gear on horseback",
+      "Text": "Check your weapons before dismounting.\nLost your hat? Stand beside your horse.\nOpen the horse wheel to put it back on.\nPack warm clothes for snowy areas.",
+      "Url": "https://www.rockstargames.com/newswire/article/25o2411817k8k7/Red-Dead-Redemption-2-Quick-Tips"
+    },
+    {
+      "Title": "Long rides in Cinematic Camera",
+      "Text": "Set a waypoint and join a main road.\nBuild up speed along the marked route.\nSwitch to Cinematic Camera to follow it.\nTake control at forks or roadblocks.",
+      "Url": "https://www.rockstargames.com/newswire/article/25o2411817k8k7/Red-Dead-Redemption-2-Quick-Tips"
+    },
+    {
+      "Title": "Lost a pelt?",
+      "Text": "Deliver ordinary pelts promptly.\nLost a legendary pelt? Visit the Trapper.\nHe gets the lost pelt automatically.\nCheck what else the recipe needs.",
+      "Url": "https://www.rockstargames.com/newswire/article/25o2411817k8k7/Red-Dead-Redemption-2-Quick-Tips"
+    }
+  ]
+}

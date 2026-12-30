@@ -1,0 +1,24 @@
+{
+  "Id": "aimlabs",
+  "Name": "Aimlabs",
+  "Processes": [
+    "AimLab_tb"
+  ],
+  "Pages": [
+    {
+      "Title": "A six-minute warm-up",
+      "Text": "Match your game profile and sensitivity.\nClick small targets for two minutes.\nTrack smoothly for two more minutes.\nEnd with two minutes of target switching.",
+      "Url": "https://steamcommunity.com/app/714010/guides/"
+    },
+    {
+      "Title": "Overshooting in Gridshot?",
+      "Text": "Slow down and watch where you stop.\nIf you overshoot, slow down sooner.\nNear the edge? Adjust before clicking.\nSpeed up after two consistent runs.",
+      "Url": "https://www.aimlabs.com/articles/valorant/how-to-start-valorant-aim-training-like-the-pros/"
+    },
+    {
+      "Title": "Take the drill into a match",
+      "Text": "Struggling to track or switch targets?\nPick a drill with that movement pattern.\nNote the median score of three runs.\nCheck for the same miss in your game.",
+      "Url": "https://www.aimlabs.com/articles/valorant/how-to-start-valorant-aim-training-like-the-pros/"
+    }
+  ]
+}

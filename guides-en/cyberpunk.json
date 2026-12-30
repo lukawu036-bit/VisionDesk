@@ -1,0 +1,24 @@
+{
+  "Id": "cyberpunk",
+  "Name": "Cyberpunk 2077",
+  "Processes": [
+    "Cyberpunk2077"
+  ],
+  "Pages": [
+    {
+      "Title": "Build around your playstyle",
+      "Text": "For quickhacks, equip a cyberdeck.\nFor melee mobility, try Reflexes perks.\nTry your new moves on an easy gig.\nNote which resource you ran out of first.",
+      "Url": "https://www.cyberpunk.net/en/news/49060/update-2-0"
+    },
+    {
+      "Title": "Keep some RAM in reserve",
+      "Text": "Scan first and check quickhack costs.\nKeep RAM for one cheap quickhack.\nOverclock spends health when RAM runs out.\nCheck your health before queuing more.",
+      "Url": "https://www.cyberpunk.net/en/news/49060/update-2-0"
+    },
+    {
+      "Title": "Before a gig",
+      "Text": "Read the brief for optional objectives.\nSave manually before trying a route.\nScan both floors for doors and devices.\nCheck the exit instructions in your log.",
+      "Url": "https://steamcommunity.com/app/1091500/guides/"
+    }
+  ]
+}

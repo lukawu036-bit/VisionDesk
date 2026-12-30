@@ -1,0 +1,24 @@
+{
+  "Id": "cyberpunk",
+  "Name": "赛博朋克 2077",
+  "Processes": [
+    "Cyberpunk2077"
+  ],
+  "Pages": [
+    {
+      "Title": "先选打法再加点",
+      "Text": "想用快速破解，先在义体界面确认网络接入仓。\n偏好冲刺近战，就先看反应系的移动专长。\n选一个低难度委托试用新招。\n记下最常缺的资源，再决定下一笔升级。",
+      "Url": "https://www.cyberpunk.net/en/news/49060/update-2-0"
+    },
+    {
+      "Title": "留一手 RAM",
+      "Text": "扫描时先看计划使用的快速破解消耗。\n给临时状况留一次便宜的破解。\n开启超频后，RAM 不足时会改用生命值。\n先看血量和治疗次数，再继续排入指令。",
+      "Url": "https://www.cyberpunk.net/en/news/49060/update-2-0"
+    },
+    {
+      "Title": "委托前的检查顺序",
+      "Text": "读完委托要求，特别留意可选条件。\n先在附近设手动存档，再换装备试路线。\n扫描高低两层，找可互动的门和设备。\n目标完成后先看任务栏，按指定方式撤离。",
+      "Url": "https://steamcommunity.com/app/1091500/guides/"
+    }
+  ]
+}

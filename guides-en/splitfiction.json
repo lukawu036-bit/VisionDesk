@@ -1,0 +1,24 @@
+{
+  "Id": "splitfiction",
+  "Name": "Split Fiction",
+  "Processes": [
+    "SplitFiction"
+  ],
+  "Pages": [
+    {
+      "Title": "Try both abilities",
+      "Text": "Mio tries her skill while Zoe watches.\nSwap roles and watch the platforms.\nDecide who holds the switch and who goes.\nLook back for a way to help your partner.",
+      "Url": "https://steamcommunity.com/app/2001120/guides/"
+    },
+    {
+      "Title": "Missing a jump by a beat?",
+      "Text": "Stop together and check both screens.\nAdjust your aim, then jump on the cue.\nKeep the platform still for your partner.\nLet go once they say they’ve landed.",
+      "Url": "https://steamcommunity.com/app/2001120/guides/"
+    },
+    {
+      "Title": "Watch for Side Story portals",
+      "Text": "If a doorway looks unusual, regroup.\nPortals lead to optional Side Stories.\nDecide together whether to explore.\nFinish to return to the same entrance.",
+      "Url": "https://www.ea.com/games/split-fiction/split-fiction/news/an-introduction-to-side-stories"
+    }
+  ]
+}

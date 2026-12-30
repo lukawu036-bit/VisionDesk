@@ -1,0 +1,26 @@
+{
+  "Id": "readyornot",
+  "Name": "严阵以待",
+  "Processes": [
+    "ReadyOrNot",
+    "ReadyOrNotSteam-Win64-Shipping",
+    "ReadyOrNot-Win64-Shipping"
+  ],
+  "Pages": [
+    {
+      "Title": "简报里先找三件事",
+      "Text": "读任务简报，记住要营救或逮捕的指定角色。\n打开目标列表，区分主要目标和额外目标。\n联机时指定一人盯清单，一人负责报进度。\n完成一个目标后，核对它是否已在列表打勾。",
+      "Url": "https://steamcommunity.com/app/1144200/guides/"
+    },
+    {
+      "Title": "为什么任务还没结束",
+      "Text": "先看未完成的是救援、秩序还是指定目标。\n检查遇到的平民是否都已约束并报告。\n再看倒地角色附近是否还有证物提示。\n按队伍走过的区域逐一核对，避免重复搜索。",
+      "Url": "https://steamcommunity.com/app/1144200/guides/"
+    },
+    {
+      "Title": "复盘低分原因",
+      "Text": "结算页先看扣分项目，再看漏掉的分数。\n证物分不全，下局指定一人专门收集。\n报告分不全，处理每名角色后看反馈。\n想提高生还人数，先检查非致命装备选项。",
+      "Url": "https://steamcommunity.com/app/1144200/guides/"
+    }
+  ]
+}

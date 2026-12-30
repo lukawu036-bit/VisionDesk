@@ -1,0 +1,25 @@
+{
+  "Id": "pbz",
+  "Name": "Phantom Blade Zero",
+  "Processes": [
+    "PBZ",
+    "ProjectPBZ-Win64-Shipping"
+  ],
+  "Pages": [
+    {
+      "Title": "Learn your recovery time",
+      "Text": "Try a short combo with a new weapon.\nDodge as soon as the last hit lands.\nAdd one hit and test the dodge again.\nSave short combos for quick openings.",
+      "Url": "https://store.steampowered.com/app/4115450/Phantom_Blade_Zero/"
+    },
+    {
+      "Title": "Read an enemy combo",
+      "Text": "Watch the opening move and count hits.\nNotice pauses before the final strike.\nDodge new moves and deflect familiar ones.\nStart with a short counterattack.",
+      "Url": "https://store.steampowered.com/app/4115450/Phantom_Blade_Zero/"
+    },
+    {
+      "Title": "Explore a fork in the path",
+      "Text": "Pick a landmark near the junction.\nTake the short path and look up and down.\nLooped back? Check for a new shortcut.\nReturn to the fork and try the other way.",
+      "Url": "https://store.steampowered.com/app/4115450/Phantom_Blade_Zero/"
+    }
+  ]
+}

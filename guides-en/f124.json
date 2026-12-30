@@ -1,0 +1,24 @@
+{
+  "Id": "f124",
+  "Name": "F1 24",
+  "Processes": [
+    "F1_24"
+  ],
+  "Pages": [
+    {
+      "Title": "Practice one sector at a time",
+      "Text": "Use the corner racing line in Time Trial.\nPick two braking markers per sector.\nShift up early if the rear tires spin.\nTry clean laps with the line off.",
+      "Url": "https://steamcommunity.com/app/2488620/guides/"
+    },
+    {
+      "Title": "Save ERS for the straights",
+      "Text": "Check whether ERS Assist is on.\nOn exit, wait for the tires to grip.\nWith Assist off, use Overtake to deploy.\nSave enough battery to defend later.",
+      "Url": "https://steamcommunity.com/app/2488620/guides/"
+    },
+    {
+      "Title": "Should you pit early?",
+      "Text": "Check lap times and your pit exit gap.\nPit early if you can rejoin in clean air.\nExpect traffic? Try one more lap.\nCheck tire choice if the rain changes.",
+      "Url": "https://steamcommunity.com/app/2488620/guides/"
+    }
+  ]
+}

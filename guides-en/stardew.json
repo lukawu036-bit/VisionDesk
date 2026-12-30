@@ -1,0 +1,30 @@
+{
+  "Id": "stardew",
+  "Name": "Stardew Valley",
+  "Processes": [
+    "Stardew Valley",
+    "StardewModdingAPI"
+  ],
+  "Pages": [
+    {
+      "Title": "Spring strawberries",
+      "Text": "Till and water before leaving on Spring 13.\nBuy seeds at the Egg Festival that day.\nPlant that night and water daily.\nWith no boosts, pick on the 21st and 25th.",
+      "Url": "https://stardewvalleywiki.com/Strawberry"
+    },
+    {
+      "Title": "Last planting dates in spring",
+      "Text": "Spring has 28 days. Water daily.\nWith no boosts, sow cauliflower by the 16th,\npotatoes by the 22nd and parsnips\nby the 24th. Save the rest for summer.",
+      "Url": "https://stardewvalleywiki.com/Spring"
+    },
+    {
+      "Title": "Five floors at a time",
+      "Text": "Bring a pickaxe, a weapon and food.\nRide the elevator to your deepest stop.\nTake ladders down another five floors.\nCheck time and energy before going on.",
+      "Url": "https://stardewvalleywiki.com/The_Mines"
+    },
+    {
+      "Title": "Keep the green bar on the fish",
+      "Text": "Buy a Training Rod at Willy’s for 25g.\nTap lightly to keep the bar steady.\nRelease on a dive, then tap near the bottom.\nSwitch rods for more challenging fish.",
+      "Url": "https://stardewvalleywiki.com/Fishing"
+    }
+  ]
+}

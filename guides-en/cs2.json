@@ -1,0 +1,24 @@
+{
+  "Id": "cs2",
+  "Name": "Counter-Strike 2",
+  "Processes": [
+    "cs2"
+  ],
+  "Pages": [
+    {
+      "Title": "Check the team economy",
+      "Text": "Check team cash and gear in freeze time.\nOn a full buy, ask who needs a drop.\nIf funds are tight, agree on a limit.\nBudget for armor and utility next round.",
+      "Url": "https://steamcommunity.com/app/730/guides/"
+    },
+    {
+      "Title": "First shot after a strafe",
+      "Text": "Pick a mark on a wall in Practice.\nStrafe, release and tap the opposite key.\nFire one shot and check where it lands.\nRepeat until accurate, then fire sooner.",
+      "Url": "https://steamcommunity.com/app/730/guides/"
+    },
+    {
+      "Title": "Time the defuse",
+      "Text": "Check which teammates have a kit.\nAllow 5 seconds with a kit, 10 without.\nAdd time to reach the bomb and interact.\nCall the defuse so others can cover.",
+      "Url": "https://steamcommunity.com/app/730/guides/"
+    }
+  ]
+}

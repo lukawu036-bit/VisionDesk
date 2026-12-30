@@ -1,0 +1,14 @@
+VisionDesk model files, distributed unmodified under Apache 2.0 (LICENSE.txt).
+
+MediaPipe BlazeFace short-range detector and Face Mesh 468-point model
+Copyright The MediaPipe Authors / Google
+https://github.com/google-ai-edge/mediapipe
+Face Mesh weights via https://github.com/PINTO0309/PINTO_model_zoo
+
+ONNX exports by Yakhyokhuja Valikhujaev, copyright 2026
+https://github.com/yakhyo/mediapipe-face-mesh-onnx
+https://github.com/yakhyo/mediapipe-face-mesh-onnx/releases/tag/weights
+
+SHA-256
+2f2689b040becf555706d2cb978d2f0e3296ea82413734fba9a856c66c5f2b17  face_detection_short_range.onnx
+3ca77cf59c18e4da0eccb46695bf604683fa564253e3385892981a5c274fb10f  face_mesh_Nx3x192x192.onnx

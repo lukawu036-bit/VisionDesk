@@ -1,0 +1,26 @@
+{
+  "Id": "readyornot",
+  "Name": "Ready or Not",
+  "Processes": [
+    "ReadyOrNot",
+    "ReadyOrNotSteam-Win64-Shipping",
+    "ReadyOrNot-Win64-Shipping"
+  ],
+  "Pages": [
+    {
+      "Title": "Read the briefing",
+      "Text": "Note anyone you must rescue or arrest.\nSeparate primary and optional objectives.\nAssign one player to track progress.\nCheck off tasks as the game confirms them.",
+      "Url": "https://steamcommunity.com/app/1144200/guides/"
+    },
+    {
+      "Title": "Still missing an objective?",
+      "Text": "Check which objectives are still open.\nRestrain and report all civilians.\nLook for evidence near downed suspects.\nReview one cleared area at a time.",
+      "Url": "https://steamcommunity.com/app/1144200/guides/"
+    },
+    {
+      "Title": "Review a low score",
+      "Text": "Review penalties before missed points.\nAssign one player to collect evidence.\nCheck reports after each interaction.\nTry less-lethal gear to spare more lives.",
+      "Url": "https://steamcommunity.com/app/1144200/guides/"
+    }
+  ]
+}

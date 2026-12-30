@@ -1,0 +1,25 @@
+{
+  "Id": "rdr2",
+  "Name": "荒野大镖客：救赎 2",
+  "Processes": [
+    "RDR2",
+    "PlayRDR2"
+  ],
+  "Pages": [
+    {
+      "Title": "从马背取回装备",
+      "Text": "下马前打开武器轮盘，确认带了想用的装备。\n帽子丢了，靠近马匹或骑上去。\n切到马匹轮盘，找到帽子并重新戴上。\n准备进雪地时，顺便检查马背上的御寒衣物。",
+      "Url": "https://www.rockstargames.com/newswire/article/25o2411817k8k7/Red-Dead-Redemption-2-Quick-Tips"
+    },
+    {
+      "Title": "长途骑行怎么省力",
+      "Text": "地图上先标好目的地，再骑到主路上。\n沿着导航路线加速，等马匹跑稳。\n切换到电影镜头，让马沿路前进。\n遇到岔路、路障或突发事件，及时切回来。",
+      "Url": "https://www.rockstargames.com/newswire/article/25o2411817k8k7/Red-Dead-Redemption-2-Quick-Tips"
+    },
+    {
+      "Title": "皮毛丢了怎么办",
+      "Text": "普通皮毛装上马后，优先带去交付。\n如果弄丢的是传说动物皮毛，先去找捕兽人。\n遗失的传说皮毛会自动送到他那里。\n在制作菜单核对材料，再去补齐其他部分。",
+      "Url": "https://www.rockstargames.com/newswire/article/25o2411817k8k7/Red-Dead-Redemption-2-Quick-Tips"
+    }
+  ]
+}

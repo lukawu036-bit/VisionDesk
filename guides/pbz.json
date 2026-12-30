@@ -1,0 +1,25 @@
+{
+  "Id": "pbz",
+  "Name": "影之刃零",
+  "Processes": [
+    "PBZ",
+    "ProjectPBZ-Win64-Shipping"
+  ],
+  "Pages": [
+    {
+      "Title": "先找好收招时机",
+      "Text": "换一把主武器后，先试最短的一组连击。\n最后一击结束时立刻试闪避，感受收招时间。\n下一次只多接一段，看能否及时离开。\n把能稳定收住的那段留给短暂破绽。",
+      "Url": "https://store.steampowered.com/app/4115450/Phantom_Blade_Zero/"
+    },
+    {
+      "Title": "拆解难挡的连招",
+      "Text": "第一轮只观察起手动作和攻击段数。\n分清中途停顿与整套招式真正结束的区别。\n第二轮优先闪开陌生招式，熟悉的再试格挡。\n先用短招还击，确认还有余裕再延长连段。",
+      "Url": "https://store.steampowered.com/app/4115450/Phantom_Blade_Zero/"
+    },
+    {
+      "Title": "岔路怎么不漏搜",
+      "Text": "遇到岔路，记住入口附近最显眼的建筑。\n先沿短路找机关，留意高低两层的通道。\n如果新路线绕回原处，检查有没有打开捷径。\n回到刚才的地标，再走剩下的路。",
+      "Url": "https://store.steampowered.com/app/4115450/Phantom_Blade_Zero/"
+    }
+  ]
+}

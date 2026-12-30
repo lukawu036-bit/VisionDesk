@@ -1,0 +1,30 @@
+{
+  "Id": "stardew",
+  "Name": "星露谷物语",
+  "Processes": [
+    "Stardew Valley",
+    "StardewModdingAPI"
+  ],
+  "Pages": [
+    {
+      "Title": "春天的草莓日历",
+      "Text": "春 13 日出门前先锄好地、浇好水。\n在复活节买草莓种子，当晚回家播种。\n每天浇水且不用加速肥，春 21 日首收。\n继续浇水，春 25 日还能再收一轮。",
+      "Url": "https://zh.stardewvalleywiki.com/%E8%8D%89%E8%8E%93"
+    },
+    {
+      "Title": "春末还能种什么",
+      "Text": "春季共 28 天，播种当天不算生长天数。\n每天浇水、无加速时，花椰菜最晚春 16 种。\n土豆最晚春 22 种，防风草最晚春 24 种。\n过了期限就把钱留给夏季种子。",
+      "Url": "https://zh.stardewvalleywiki.com/%E6%98%A5%E5%AD%A3"
+    },
+    {
+      "Title": "矿井每五层一个目标",
+      "Text": "带上镐、武器和食物，剩余背包格尽量留空。\n从电梯已开的最深一层出发。\n优先找下楼梯，推进到下一个 5 的倍数层。\n电梯解锁后，按时间和体力决定是否继续。",
+      "Url": "https://zh.stardewvalleywiki.com/%E7%9F%BF%E4%BA%95"
+    },
+    {
+      "Title": "让绿条跟住鱼",
+      "Text": "先用威利店里 25 金的训练用鱼竿练基础鱼。\n短按抬高绿条，连续轻点可以维持高度。\n鱼突然下沉时先松手，接近底部再点一下。\n想钓难度更高的鱼时，换回普通鱼竿。",
+      "Url": "https://zh.stardewvalleywiki.com/%E9%92%93%E9%B1%BC"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "Id": "expedition33",
+  "Name": "Clair Obscur: Expedition 33",
+  "Processes": [
+    "Expedition33_Steam",
+    "SandFall-Win64-Shipping"
+  ],
+  "Pages": [
+    {
+      "Title": "Dodge first, then parry",
+      "Text": "Dodge a new combo and count the hits.\nWatch for the swing after each pause.\nTry parrying once you know the rhythm.\nIf you miss, note whether you were early.",
+      "Url": "https://news.xbox.com/en-us/2025/04/23/tips-to-get-started-clair-obscur-expedition-33/"
+    },
+    {
+      "Title": "Running low on AP?",
+      "Text": "Reserve enough AP for the skill you want.\nUse spare AP to aim for weak spots.\nBuild AP with a basic attack if needed.\nCheck turn order before the next skill.",
+      "Url": "https://news.xbox.com/en-us/2025/04/23/tips-to-get-started-clair-obscur-expedition-33/"
+    },
+    {
+      "Title": "Master new Pictos",
+      "Text": "Win four fights with a Picto equipped.\nAllies can now equip its Lumina.\nUse Lumina Points for cheap effects.\nEquip Pictos with costly passives.",
+      "Url": "https://news.xbox.com/en-us/2025/04/23/tips-to-get-started-clair-obscur-expedition-33/"
+    }
+  ]
+}

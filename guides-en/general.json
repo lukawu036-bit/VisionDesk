@@ -1,0 +1,22 @@
+{
+  "Id": "general",
+  "Name": "General Tips",
+  "Processes": [],
+  "Pages": [
+    {
+      "Title": "When you get stuck",
+      "Text": "Read the exact action in your objective.\nWhat changed after the last step?\nTry one change and watch for a new prompt.\nAfter two dead ends, try another path.",
+      "Url": ""
+    },
+    {
+      "Title": "Practice one tricky move",
+      "Text": "Set a goal you can measure in a few tries.\nTry three clean corners in a row.\nNote the first mistake on each attempt.\nSlow down, then link the moves again.",
+      "Url": ""
+    },
+    {
+      "Title": "Get in sync with a teammate",
+      "Text": "Agree on how to call out locations.\nOne player acts while the other watches.\nWait for both players, then count down.\nOn retries, agree who changes tactics.",
+      "Url": ""
+    }
+  ]
+}

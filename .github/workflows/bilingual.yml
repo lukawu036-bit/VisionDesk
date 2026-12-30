@@ -1,0 +1,36 @@
+name: Build both Windows editions
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check both downloads against the committed build inputs
+        shell: pwsh
+        run: ./tests/ReleaseParity.ps1
+      - name: Test and package both languages
+        shell: pwsh
+        run: ./release.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VisionDesk-win-x64-bilingual
+          path: |
+            downloads/VisionDesk-win-x64-zh-CN.zip
+            downloads/VisionDesk-win-x64-en-US.zip
+            downloads/SHA256SUMS.txt
+            downloads/BUILD.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

@@ -1,0 +1,17 @@
+VisionDesk uses these unmodified, separately linked AForge.NET Framework
+2.2.5 libraries by Andrew Kirillov and AForge.NET contributors.
+
+  AForge.dll                   https://www.nuget.org/packages/AForge/2.2.5
+  AForge.Video.dll             https://www.nuget.org/packages/AForge.Video/2.2.5
+  AForge.Video.DirectShow.dll  https://www.nuget.org/packages/AForge.Video.DirectShow/2.2.5
+
+These three libraries are licensed under the GNU Lesser General Public
+License version 3. See AForge-LGPL-3.0.txt and AForge-GPL-3.0.txt.
+The DLLs remain replaceable. You may modify these libraries and reverse
+engineer the application to debug your modifications.
+
+Corresponding source and project files for release 2.2.5
+https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/aforge/AForge.NET%20Framework-2.2.5.zip
+
+Upstream repository
+https://github.com/andrewkirillov/AForge.NET

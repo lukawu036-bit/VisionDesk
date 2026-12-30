@@ -1,0 +1,24 @@
+{
+  "Id": "splitfiction",
+  "Name": "双影奇境",
+  "Processes": [
+    "SplitFiction"
+  ],
+  "Pages": [
+    {
+      "Title": "新能力先试一遍",
+      "Text": "米欧先试一次能力，佐伊观察场景变化。\n再交换操作，看看谁能改变平台或通路。\n确定谁要持续按住，谁负责先过。\n过关前回头找能帮同伴前进的机关。",
+      "Url": "https://steamcommunity.com/app/2001120/guides/"
+    },
+    {
+      "Title": "跳跃总差半拍",
+      "Text": "两人先停在同一处，看彼此的分屏。\n约好说“跳”才起跳，倒数时只调位置。\n需要接力时，操作平台的一方保持不动。\n等同伴落稳说“到了”，再松开机关。",
+      "Url": "https://steamcommunity.com/app/2001120/guides/"
+    },
+    {
+      "Title": "别漏掉支线传送门",
+      "Text": "遇到画风突然变化的入口，先等队友集合。\n这些传送门通往可选的支线故事。\n两人都想探索时，再一起进入。\n完成后会回到主线关卡里原来的入口。",
+      "Url": "https://www.ea.com/games/split-fiction/split-fiction/news/an-introduction-to-side-stories"
+    }
+  ]
+}

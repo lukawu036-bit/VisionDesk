@@ -1,0 +1,26 @@
+{
+  "Id": "assettocorsa",
+  "Name": "Assetto Corsa",
+  "Processes": [
+    "acs",
+    "acs_x86",
+    "AssettoCorsa"
+  ],
+  "Pages": [
+    {
+      "Title": "Find your braking point",
+      "Text": "Use a familiar car in fixed conditions.\nBrake in a straight line at a marker.\nCoasting into the turn? Brake later.\nRunning wide on entry? Brake sooner.",
+      "Url": "https://steamcommunity.com/app/244210/guides/"
+    },
+    {
+      "Title": "Carry speed onto the straight",
+      "Text": "Practice the corner before a long straight.\nSlow early to line up the exit.\nAdd throttle as you unwind the wheel.\nCompare speeds at the end of the straight.",
+      "Url": "https://steamcommunity.com/app/244210/guides/"
+    },
+    {
+      "Title": "Test a setup change",
+      "Text": "Save the stock setup and run three laps.\nPick the corner that gave you trouble.\nChange one setting. Keep fuel identical.\nRun three more laps and compare times.",
+      "Url": "https://steamcommunity.com/app/244210/guides/"
+    }
+  ]
+}

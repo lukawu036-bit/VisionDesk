@@ -1,0 +1,25 @@
+{
+  "Id": "apex",
+  "Name": "Apex 英雄",
+  "Processes": [
+    "r5apex_dx12",
+    "r5apex"
+  ],
+  "Pages": [
+    {
+      "Title": "落地后快速会合",
+      "Text": "先标记落点，和队友分开搜相邻的补给。\n找到主武器后，标出多余武器和护盾补给。\n缺弹药时从背包发出需求标记。\n看到别队靠近，先标位置，再和队友会合。",
+      "Url": "https://help.ea.com/en/articles/apex-legends/how-to-play/"
+    },
+    {
+      "Title": "缩圈前做三个判断",
+      "Text": "打开地图看安全区，再看缩圈倒计时。\n标出一条沿途有补给的路线和集合点。\n队友离得远时，先缩短队伍之间的距离。\n听到附近有交火，再决定绕行或提前转移。",
+      "Url": "https://help.ea.com/en/articles/apex-legends/how-to-play/"
+    },
+    {
+      "Title": "分清卡顿和瞄偏",
+      "Text": "在游戏设置中打开性能显示。\n到靶场移动准星，观察帧率有没有突然下降。\n对局中若出现瞬移，再看延迟和丢包。\n先记录异常指标，再决定是否调整灵敏度。",
+      "Url": "https://help.ea.com/en/articles/apex-legends/troubleshoot-ping-packet-loss-lag/"
+    }
+  ]
+}

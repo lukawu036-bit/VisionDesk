@@ -1,0 +1,24 @@
+{
+  "Id": "aimlabs",
+  "Name": "Aimlabs",
+  "Processes": [
+    "AimLab_tb"
+  ],
+  "Pages": [
+    {
+      "Title": "六分钟热身",
+      "Text": "确认游戏配置和灵敏度与要玩的游戏一致。\n前两分钟做小目标点击，瞄稳再点。\n中间两分钟做平滑追踪，少做急停。\n最后两分钟练换目标，记录最常见的失误。",
+      "Url": "https://steamcommunity.com/app/714010/guides/"
+    },
+    {
+      "Title": "Gridshot 总是打过头",
+      "Text": "第一轮放慢速度，盯住每次停下来的位置。\n准星经常越过目标，就提前一点减速。\n若准星停在边缘，先微调再点。\n连续两轮命中率稳定后，再缩短点击间隔。",
+      "Url": "https://www.aimlabs.com/articles/valorant/how-to-start-valorant-aim-training-like-the-pros/"
+    },
+    {
+      "Title": "把成绩带回游戏",
+      "Text": "先看上一局丢分最多的是追踪还是切换。\n选能复现同一类移动的练习任务。\n用同一灵敏度做三轮，记下中间成绩。\n回原游戏练一轮，检查那类失误有没有减少。",
+      "Url": "https://www.aimlabs.com/articles/valorant/how-to-start-valorant-aim-training-like-the-pros/"
+    }
+  ]
+}
