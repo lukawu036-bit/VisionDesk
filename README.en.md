@@ -1,4 +1,4 @@
-# VisionDesk 0.3.0 user guide
+# VisionDesk 0.3.1 user guide
 
 VisionDesk uses a color webcam to estimate when you're at your desk and which screen you're facing. Scroll a reference document while typing on another screen, turn a game guide page with a nod, or just track time at your desk. **The master switch is off every time you start the app. Stepping away pauses the timer. VisionDesk never locks your PC.**
 
@@ -6,7 +6,7 @@ VisionDesk uses a color webcam to estimate when you're at your desk and which sc
 
 VisionDesk has been verified only on **Windows 11 x64** with .NET Framework 4.8 and the system ONNX Runtime supporting OrtApi v12. Camera features require an RGB webcam. You can use them without Windows Hello or an infrared camera. Dual-screen features need two monitors arranged side by side in Windows **Extend** mode.
 
-1. In the project's [downloads folder](https://github.com/lukawu036-bit/VisionDesk/tree/main/downloads), choose `VisionDesk-win-x64-en-US.zip` for English or `VisionDesk-win-x64-zh-CN.zip` for Simplified Chinese. Download and extract the entire archive, open the `VisionDesk` folder and double-click `VisionDesk.exe`. No installer or administrator privileges are required.
+1. In the project's [downloads folder](https://github.com/lukawu036-bit/VisionDesk/tree/main/downloads), choose `VisionDesk-win-x64-en-US.zip` for English or `VisionDesk-win-x64-zh-CN.zip` for Simplified Chinese. Download and extract the entire archive, open the `VisionDesk` folder and double-click `VisionDesk.exe`. No installer or administrator privileges are required. To create a desktop shortcut, right-click `VisionDesk.exe` and choose **Show more options > Send to > Desktop (create shortcut)**.
 2. Keep the DLLs, `models`, `guides` and `language.txt` beside the executable. At startup, VisionDesk reads `en-US` or `zh-CN` from `language.txt`. Each ZIP includes guides in its own language. To switch languages, exit VisionDesk and open the other extracted package.
 3. Both editions share settings, calibration, photos, highlights and custom guides under `%LOCALAPPDATA%\VisionDesk`. **Run only one edition at a time.** Custom guides keep their original language.
 4. Updates are manual. Exit the old version from the system tray, download the new ZIP, extract it into a fresh folder and start the new executable. The app picks up your existing data. To check the English download, run `Get-FileHash .\VisionDesk-win-x64-en-US.zip -Algorithm SHA256` in PowerShell from your download folder and compare the result with its entry in `SHA256SUMS.txt`.

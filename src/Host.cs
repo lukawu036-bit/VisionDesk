@@ -10,8 +10,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using Timer=System.Windows.Forms.Timer;
-[assembly:System.Reflection.AssemblyVersion("0.3.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("0.3.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.3.1.0")]
+[assembly:System.Reflection.AssemblyFileVersion("0.3.1.0")]
 [assembly:System.Reflection.AssemblyProduct("VisionDesk")]
 namespace VisionDesk {
     internal partial class Host : Form {
@@ -163,7 +163,10 @@ namespace VisionDesk {
             if(notify && tray!=null && !remote)tray.ShowBalloonTip(5000,"VisionDesk",text,ToolTipIcon.Info);
             UpdateTimer();Invalidate();
         }
-        void ReleaseArt(){if(scene!=null){scene.Dispose();scene=null;}}
+        void ReleaseArt(){
+            if(scene!=null){scene.Dispose();scene=null;}
+            if(brand!=null){brand.Dispose();brand=null;}
+        }
         void Go(int n){page=n;calibrating=-1;focus=hover=-1;noticeUntil=0;historyPage=0;if(n==3)RefreshPhotos();if(n!=0)ReleaseArt();if(n==5)LoadGuides(false);Apply();}
         void SetMaster(bool value){
             if(value && !test && DesktopSignals.IsRemote()){remote=true;Say(L.T("检测到远程会话，总开关保持关闭","Remote session detected. VisionDesk will stay off."));return;}

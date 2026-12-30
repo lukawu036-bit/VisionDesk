@@ -6,22 +6,105 @@ using System.IO;
 using System.Linq;
 using System.Diagnostics;
 using System.Threading;
+using System.Runtime.InteropServices;
 namespace VisionDesk {
+    // Keep icon encoding in the build harness. The application only needs the
+    // embedded resource, and never has to implement an ICO reader or writer.
+    static class IconBuilder {
+        static readonly int[] Sizes = { 16, 20, 24, 32, 40, 48, 64, 96, 128, 256 };
+
+        // A classic icon stores an uncompressed 32-bit XOR image followed by a
+        // 1-bit AND mask. Both run bottom to top and use DWORD-aligned rows.
+        static byte[] Dib(Bitmap image) {
+            int side = image.Width, stride = ((side + 31) / 32) * 4;
+            var mask = new byte[stride * side];
+            using (var stream = new MemoryStream())
+            using (var w = new BinaryWriter(stream)) {
+                w.Write(40);                 // BITMAPINFOHEADER
+                w.Write(side);
+                w.Write(2 * side);           // includes the AND mask
+                w.Write((ushort)1);
+                w.Write((ushort)32);
+                w.Write(0);                  // BI_RGB
+                w.Write(4 * side * side);
+                w.Write(0); w.Write(0); w.Write(0); w.Write(0);
+                for (int row = 0; row < side; row++) {
+                    for (int x = 0; x < side; x++) {
+                        Color c = image.GetPixel(x, side - 1 - row);
+                        // Little-endian ARGB gives straight BGRA bytes on disk.
+                        w.Write(c.A == 0 ? 0 : c.ToArgb());
+                        if (c.A == 0) mask[row * stride + x / 8] |= (byte)(0x80 >> (x % 8));
+                    }
+                }
+                w.Write(mask);
+                return stream.ToArray();
+            }
+        }
+
+        static byte[] Render(int side) {
+            using (var image = BrandMark.Render(side)) {
+                if (image.Width != side || image.Height != side)
+                    throw new InvalidDataException("Unexpected rendered icon dimensions at " + side);
+                if (side <= 48) return Dib(image);
+                using (var stream = new MemoryStream()) {
+                    image.Save(stream, ImageFormat.Png);
+                    return stream.ToArray();
+                }
+            }
+        }
+
+        internal static void Write(string directory) {
+            string path = Path.Combine(directory, "VisionDesk.ico");
+            var images = Sizes.Select(Render).ToArray();
+            using (var w = new BinaryWriter(File.Create(path))) {
+                w.Write((ushort)0);
+                w.Write((ushort)1);
+                w.Write((ushort)Sizes.Length);
+                int offset = 6 + 16 * Sizes.Length;
+                for (int i = 0; i < Sizes.Length; i++) {
+                    byte dimension = (byte)(Sizes[i] == 256 ? 0 : Sizes[i]);
+                    w.Write(dimension); w.Write(dimension);
+                    w.Write((byte)0); w.Write((byte)0);
+                    w.Write((ushort)1); w.Write((ushort)32);
+                    w.Write(images[i].Length); w.Write(offset);
+                    offset += images[i].Length;
+                }
+                foreach (var data in images) w.Write(data);
+            }
+            File.WriteAllBytes(Path.Combine(directory, "VisionDesk.png"), images[images.Length - 1]);
+            Verify(path);
+        }
+
+        [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+        static extern IntPtr LoadImage(IntPtr module, string path, uint type, int width, int height, uint flags);
+        [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr handle);
+
+        static void Verify(string path) {
+            using (var icon = new Icon(path, 32, 32)) {
+                if (icon.Size != new Size(32, 32)) throw new InvalidDataException(".NET icon selection failed.");
+            }
+            // Read the finished file via Windows as well. LoadImage returns an
+            // owned HICON; Icon.FromHandle wraps it without taking ownership.
+            foreach (int side in Sizes) {
+                var handle = LoadImage(IntPtr.Zero, Path.GetFullPath(path), 1, side, side, 0x10);
+                if (handle == IntPtr.Zero)
+                    throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Loading icon at " + side);
+                try {
+                    using (var icon = Icon.FromHandle(handle)) {
+                        if (icon.Size != new Size(side, side))
+                            throw new InvalidDataException("Unexpected Windows icon size at " + side);
+                    }
+                } finally { DestroyIcon(handle); }
+            }
+            Console.WriteLine("PASS: .NET and Windows icon loading, 6 masked BGRA and 4 PNG sizes.");
+        }
+    }
+
     internal partial class Host {
         internal void VerifyUI(string dir) {
             if(!test || master || sensor!=null)throw new Exception("startup");
             Usage();
-            using(var icon=new Bitmap(64,64)){
-                using(var canvas=Graphics.FromImage(icon))MakeIcon(canvas);
-                using(var s=new MemoryStream()){
-                    icon.Save(s,ImageFormat.Png);
-                    using(var w=new BinaryWriter(File.Create(Path.Combine(dir,"VisionDesk.ico")))){
-                        w.Write((ushort)0);w.Write((ushort)1);w.Write((ushort)1);
-                        w.Write((byte)64);w.Write((byte)64);w.Write((ushort)0);
-                        w.Write((ushort)1);w.Write((ushort)32);w.Write((int)s.Length);w.Write(22);w.Write(s.ToArray());
-                    }
-                }
-            }
+            IconBuilder.Write(dir);
             foreach(int i in new[]{0,1,2,3,4,5,6,7,8}){
                 page=i==8?5:i%6;
                 var size=i==6 || i==8?new Size(905,600):i==7?new Size(1510,980):new Size(1060,704);

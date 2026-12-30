@@ -64,17 +64,22 @@ namespace VisionDesk {
                     case "shield":PathLine(p,12,2,20,5,20,12,18,17,12,22,6,17,4,12,4,5,12,2);PathLine(p,8,11,11,14,16,9);break;
                     case "down":PathLine(p,6,9,12,15,18,9);break;
                     case "check":PathLine(p,4,13,9,18,20,6);break;
-                    case "eye":g.DrawBezier(p,2,12,7,3,17,3,22,12);g.DrawBezier(p,2,12,7,21,17,21,22,12);Dot(12,12,3.9f,c);break;
                 }
             }
             g.Restore(saved);
         }
+        Bitmap brand;
         void Logo(float x,float y,float size){
-            Box(x,y,size,size,size*0.3f,green);
-            Glyph("eye",x+size*.09f,y+size*.09f,size*.82f,white);
-            Dot(x+size*.58f,y+size*.43f,size*.05f,C("B5F6C8"));
+            int pixels=Math.Max(16,Math.Min(256,(int)Math.Round(size*scale)));
+            if(brand==null || brand.Width!=pixels){
+                if(brand!=null)brand.Dispose();
+                brand=BrandMark.Render(pixels);
+            }
+            var state=g.Save();
+            g.ResetTransform();
+            g.DrawImageUnscaled(brand,(int)Math.Round(x*scale),(int)Math.Round(y*scale));
+            g.Restore(state);
         }
-        internal void MakeIcon(Graphics canvas){g=canvas;g.SmoothingMode=SmoothingMode.AntiAlias;Logo(0,0,64);}
         void Sky(float x,float y,float w,float h){
             var state=g.Save();
             using(var crop=Round(x,y,w,h,18))g.SetClip(crop,CombineMode.Intersect);

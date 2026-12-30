@@ -1,4 +1,4 @@
-# VisionDesk 0.3.0 game guide integration
+# VisionDesk 0.3.1 game guide integration
 
 Create one UTF-8 JSON file per game. You can write a guide by hand or export one from a local tool. VisionDesk reads text and reference links. It never executes code from the guide or downloads a web page on its own.
 

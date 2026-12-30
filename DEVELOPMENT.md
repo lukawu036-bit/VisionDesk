@@ -1,4 +1,4 @@
-# VisionDesk 0.3.0 development and packaging
+# VisionDesk 0.3.1 development and packaging
 
 [English user guide](README.en.md) · [简体中文使用指南](README.zh-CN.md) · [Guide integration](guides-api.en.md) · [攻略接入指南](guides-api.md)
 

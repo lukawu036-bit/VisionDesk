@@ -1,4 +1,4 @@
-# VisionDesk 0.3.0 使用指南
+# VisionDesk 0.3.1 使用指南
 
 VisionDesk 在本机分析彩色摄像头画面。你可以在右屏写作时滚动左屏的资料，在游戏时用头部动作翻阅副屏攻略，也可以只开在座计时。**每次启动时总开关都关闭。离座只暂停计时，VisionDesk 不会锁定电脑。**
 
@@ -6,7 +6,7 @@ VisionDesk 在本机分析彩色摄像头画面。你可以在右屏写作时滚
 
 目前仅在 **Windows 11 x64** 上验证过，运行环境为 .NET Framework 4.8 和提供 OrtApi v12 的系统 ONNX Runtime。感知功能需要可用的 RGB 摄像头，无需红外摄像头或 Windows Hello。双屏功能需要两台左右并排、采用「扩展」模式的显示器。
 
-1. 从项目的 [downloads 目录](https://github.com/lukawu036-bit/VisionDesk/tree/main/downloads) 选择简体中文包 `VisionDesk-win-x64-zh-CN.zip` 或英文包 `VisionDesk-win-x64-en-US.zip`，下载并完整解压。进入 `VisionDesk` 文件夹，双击 `VisionDesk.exe`。无需安装或管理员权限。
+1. 从项目的 [downloads 目录](https://github.com/lukawu036-bit/VisionDesk/tree/main/downloads) 选择简体中文包 `VisionDesk-win-x64-zh-CN.zip` 或英文包 `VisionDesk-win-x64-en-US.zip`，下载并完整解压。进入 `VisionDesk` 文件夹，双击 `VisionDesk.exe`。无需安装或管理员权限。要创建桌面快捷方式，请右键单击 `VisionDesk.exe`，依次选择「显示更多选项 > 发送到 > 桌面快捷方式」。
 2. 请保留同目录的 DLL、`models`、`guides` 和 `language.txt`。程序启动时从 `language.txt` 读取 `zh-CN` 或 `en-US`。内置攻略随各自的语言包提供。要换语言，请退出程序后打开另一份解压好的版本。
 3. 两版共用 `%LOCALAPPDATA%\VisionDesk` 下的设置、校准值、照片、活动标记和自定义攻略。**请勿同时运行两个版本。** 自定义攻略保持原文。
 4. 更新需手动下载。先从系统托盘退出旧版，再将新版解压到新的目录并启动。已保存的数据无需搬移。如要核对文件完整性，可在下载目录的 PowerShell 中运行 `Get-FileHash .\VisionDesk-win-x64-zh-CN.zip -Algorithm SHA256`，与 `SHA256SUMS.txt` 中对应的值比较。

@@ -1,6 +1,6 @@
-# VisionDesk
+# <img src="docs/VisionDesk.png" width="42" height="42" alt="" align="center"> VisionDesk
 
-**Windows 11 x64 · v0.3.0 · English / 简体中文**
+**Windows 11 x64 · v0.3.1 · English / 简体中文**
 
 Scroll a document on the screen you face while you keep typing on the other one. In a game, glance at a guide on your second screen and tilt your head to turn the page. VisionDesk estimates head direction locally with a color webcam.
 
