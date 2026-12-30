@@ -1,6 +1,6 @@
 # <img src="docs/VisionDesk.png" width="42" height="42" alt="" align="center"> VisionDesk
 
-**Windows 11 x64 · v0.3.1 · English / 简体中文**
+**Windows 11 x64 · v0.4.0 · English / 简体中文**
 
 Scroll a document on the screen you face while you keep typing on the other one. In a game, glance at a guide on your second screen and tilt your head to turn the page. VisionDesk estimates head direction locally with a color webcam.
 
@@ -36,6 +36,10 @@ Extract the entire ZIP and launch **VisionDesk.exe**. The two editions share loc
 - **保存照片默认关闭。** 默认上限为 100 MB。容量提醒会在用到 90% 和达到上限时提示清理。空间不足时暂停保存，已有照片不会被自动删除。
 
 ## Updates / 版本更新
+
+**0.4.0** adds [live calibration feedback](docs/calibration-en-US.png) and four page turn angles (6°, **8°** by default, 10° and 13°). The guide tolerates brief gaps in direction tracking during a nod. Closing the camera releases model resources and pending images.
+
+**0.4.0** 新增[实时校准预览](docs/calibration-zh-CN.png)和四档翻页灵敏度（6°、默认 **8°**、10°、13°）。点头时短暂丢失朝向，攻略卡会保留刚才的状态。关闭摄像头后会释放模型和待处理的图像。
 
 The two downloads contain the same executable. A single release command builds the app, checks both interfaces and guide catalogs, and verifies both archives. Updates are manual. Download the new ZIP and extract it into a fresh folder.
 

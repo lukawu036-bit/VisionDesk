@@ -172,33 +172,155 @@ namespace VisionDesk {
             Txt(L.T("已选择 "+selected+" 项",selected+" selected"),X,673,12,muted,false,130);
             Txt(sensor==null?L.T("摄像头未启用","Camera off"):L.T("摄像头使用中","Camera on"),X+135,673,12,muted,false,W-135,2);
         }
-        void Calibrations(){
-            Panel(X,84,W,300);
-            Txt(L.T("双屏校准","Screen calibration"),X+22,101,18,ink,true,W-100);
-            Txt(cfg.Calibrated?L.T("已校准","Calibrated"):L.T("尚未校准","Not calibrated"),X+W-170,102,14,cfg.Calibrated?green:muted,true,145,2);
-            Txt(L.T("办公模式下点击记录，转向对应屏幕并保持 3 秒。滚动、切屏和攻略卡共享校准结果。","In Work mode, click Set left and face the left screen for 3 seconds. Repeat on the right for all dual-screen tools."),X+22,137,14,muted,false,W-40);
-            float cx=X+W/2;
-            int target=track.Target(cfg,Now);
-            for(int i=0;i<2;i++){
-                int j=i;float x=cx+(i==0?-226:25);
-                bool active=target==i;
-                Box(x,180,201,102,10,active?green:C("526873"));
-                Box(x+5,185,191,92,6,active?pale:bg);
-                Txt(i==0?L.T("左屏","Left screen"):L.T("右屏","Right screen"),x,199,17,active?green:ink,true,201,1);
-                double? v=i==0?cfg.Left:cfg.Right;
-                Txt(v.HasValue?L.T("已记录  ","Saved  ")+v.Value.ToString("0.0")+"°":L.T("尚未校准","Not calibrated"),x,232,14,muted,false,201,1);
-                Box(x+90,281,21,9,0,active?green:C("526873"));Box(x+68,289,65,4,2,active?green:C("526873"));
-                Btn(calibrating==i?L.T("取消  ","Cancel  ")+Math.Max(1,(int)Math.Ceiling((captureAt-Now)/1000.0))+L.T(" 秒"," s"):i==0?L.T("记录左屏","Set left"):L.T("记录右屏","Set right"),x+38,306,125,()=>Calibrate(j),calibrating==i,calibrating<0||calibrating==i);
+        string CalibrationButton(int side,string label,long now){
+            if(calibrating!=side)return label;
+            int seconds=(int)Math.Ceiling((captureAt-now)/1000.0);
+            return L.T("取消","Cancel")+(seconds>0?" · "+seconds+L.T(" 秒"," s"):"");
+        }
+
+        // A single reference angle drives both directions. The middle tick is
+        // the saved posture for this screen, not the camera's absolute horizon.
+        void TiltMeter(float x,float y,float width,double? tilt){
+            float half=width/2,mid=x+half;
+            float reach=half*.72f;
+            double limit=cfg.GuideTilt;
+            bool up=tilt.HasValue && tilt.Value<=-limit;
+            bool down=tilt.HasValue && tilt.Value>=limit;
+            Color zones=tilt.HasValue?C("B6E4D4"):C("D3DFDF");
+            Box(x,y,width,6,3,C("DCE6E6"));
+            Box(x,y,half-reach,6,3,up?green:zones);
+            Box(mid+reach,y,half-reach,6,3,down?green:zones);
+            Ln(mid,y-3,mid,y+9,muted);
+            for(int sign=-1;sign<=1;sign+=2){
+                float at=mid+sign*reach;
+                Ln(at,y-4,at,y+10,tilt.HasValue?green:muted,1.6f);
             }
-            string msg=!master || !Work?L.T("开启总开关并选择办公模式后可校准","Turn on the master switch and select Work mode to calibrate."):!ForCalibration?L.T("打开智能滚动、转头切屏或攻略体感后可校准","Turn on Smart scrolling, Move pointer or guide gestures to calibrate."):!track.Valid(Now)?L.T("请保持面部可见","Keep your face in view."):L.T("当前朝向  ","Head angle  ")+track.Yaw.ToString("0.0")+"°    "+(target<0?L.T("方向待确认","Waiting for a clear direction"):target==0?L.T("左屏","Left screen"):L.T("右屏","Right screen"));
-            Txt(msg,X+20,349,14,green,true,W-40,1);
-            Row(L.T("双屏智能滚动","Smart scrolling"),scrollFailed?L.T("暂不可用，保留原有滚轮行为","Unavailable. Your mouse wheel will scroll normally."):master && cfg.On("scroll") && secondary<0?L.T("请连接两台并排显示器","Connect two side-by-side screens."):L.T("鼠标留在办公窗口，转向另一屏并滚动。目标文档需覆盖屏幕中央。","Look at the other display and scroll without moving the pointer. Keep the document centered on that screen."),397,()=>Toggle("scroll"),cfg.On("scroll"));
-            Row(L.T("转头切屏","Move pointer"),L.T("面向目标屏幕按 Ctrl + Alt + J 移动指针，独立于智能滚动。","Face a screen and press Ctrl + Alt + J to move the pointer there. Smart scrolling is optional."),488,()=>Toggle("jump"),cfg.On("jump"));
-            Panel(X,579,W,100);
-            Txt(L.T("坐姿提醒","Posture alerts"),X+22,591,16,ink,true,W-160);Switch(X+W-65,599,cfg.On("posture"));Zone(X+W-74,587,65,42,L.T("坐姿提醒","Posture alerts"),()=>Toggle("posture"));
-            Txt(L.T("持续低头或靠近 20 秒才提醒。","Alerts after 20 seconds of leaning in or looking down."),X+22,626,14,muted,false,W-400);
-            Btn(calibrating==2?L.T("取消  ","Cancel  ")+Math.Max(1,(int)Math.Ceiling((captureAt-Now)/1000.0))+L.T(" 秒"," s"):L.T("记录正常坐姿","Set usual posture"),X+W-245,619,145,()=>Calibrate(2),true,calibrating<0||calibrating==2);
-            Txt(!cfg.Size.HasValue?L.T("未设定基准","No baseline"):!track.Valid(Now) || !cfg.On("posture")?L.T("已记录基准","Baseline saved"):track.Bad(cfg)?L.T("低头或偏近","Head down or close"):L.T("坐姿正常","Posture OK"),X+W-410,626,14,green,true,148,2);
+            if(tilt.HasValue){
+                float p=mid+(float)Math.Max(-half,Math.Min(half,tilt.Value*reach/limit));
+                Dot(p,y+3,8,white);Dot(p,y+3,6,green);
+            }
+            string degrees=cfg.GuideTilt+"°";
+            Txt(L.T("抬头 "+degrees+" · 上一页",degrees+" up · Previous"),x,y+15,12,up?green:muted,up,half-17);
+            Txt("0°",mid-17,y+15,12,muted,false,34,1,"Segoe UI");
+            Txt(L.T("下一页 · 低头 "+degrees,"Next · "+degrees+" down"),mid+17,y+15,12,down?green:muted,down,half-17,2);
+        }
+
+        void PosePreview(float x,float w,long now,bool live,int target,double? tilt){
+            bool ambiguous=live && cfg.Calibrated && target<0 && track.Since>=0 && now-track.Since>=300;
+            string badge=!master || !Work || (!ForCalibration && !cfg.On("posture"))?L.T("未启用","Off"):
+                !live?L.T("等待面部","No face"):
+                !cfg.Calibrated?L.T("尚未校准","Not calibrated"):
+                target==0?L.T("左屏","Left screen"):target==1?L.T("右屏","Right screen"):
+                ambiguous?L.T("朝向偏离","Off target"):L.T("识别中","Detecting");
+            Color tone=ambiguous?amber:live?green:muted;
+            Box(x,164,w,161,12,bg);
+            Dot(x+21,185,4,tone);
+            Txt(L.T("实时预览","Live preview"),x+32,173,14,ink,true,w/2-32);
+            Txt(badge,x+w/2,173,14,tone,true,w/2-17,2);
+            float col=(w-36)/2;
+            Txt(L.T("头部朝向","Head angle"),x+18,201,13,muted,false,col-4);
+            Txt(L.T("相对俯仰","Relative tilt"),x+22+col,201,13,muted,false,col-4);
+            string yaw=live?track.Yaw.ToString("0.0")+"°":"—";
+            string value="—";
+            if(tilt.HasValue){
+                double angle=tilt.Value;
+                value=Math.Abs(angle)<.05?L.T("回正 0°","Level 0°"):
+                    (angle>0?L.T("低头 ","Down "):L.T("抬头 ","Up "))+Math.Abs(angle).ToString("0.0")+"°";
+            }
+            Txt(yaw,x+17,222,21,live?ink:muted,true,col-4,0,"Segoe UI");
+            Txt(value,x+21+col,222,20,tilt.HasValue?ink:muted,true,col);
+            TiltMeter(x+20,272,w-40,tilt);
+        }
+
+        void CalibrationStatus(long now,bool live,int target,double? tilt){
+            float left=X+22,right=X+W-22;
+            Ln(left,340,right,340,line);
+            if(calibrating>=0){
+                int good=Math.Max(0,Math.Min(3,CalibrationSamples));
+                bool unsteady=CalibrationUnsteady;
+                Color tone=!live || unsteady?amber:green;
+                string ask=calibrating==0?L.T("面向左屏中央","Face the left screen"):
+                    calibrating==1?L.T("面向右屏中央","Face the right screen"):L.T("坐直并放松面部","Sit upright and relax");
+                string cue=!live?L.T("请让面部保持在画面中。","Keep your face in view."):
+                    unsteady?ask+L.T("，请稳住头部。"," and hold still."):
+                    good==3?L.T("姿态稳定，请保持到倒计时结束。","Steady. Hold until the countdown ends."):
+                    ask+L.T("，保持自然坐姿。"," and stay still.");
+                if(now>=captureAt && good<3){
+                    int extra=Math.Max(0,(int)Math.Ceiling((captureAt+3000-now)/1000.0));
+                    cue+="  ·  "+L.T("延长采样 "+extra+" 秒",extra+" s extra");
+                }
+                Txt(cue,left,361,14,tone,true,W-289);
+                Txt(L.T("稳定样本  ","Stable samples  ")+good+" / 3",right-237,361,13,tone,true,145,2);
+                for(int k=0;k<3;k++)Box(right-78+k*28,370,22,6,3,k<good?green:line);
+                return;
+            }
+            string msg;
+            Color c=green;
+            if(!master || !Work)msg=L.T("请打开总开关并选择办公模式。","Turn on Master and select Work mode.");
+            else if(!ForCalibration)msg=L.T("校准双屏前，请开启智能滚动、转头切屏或攻略体感。","Enable Smart scrolling, Move pointer or Guide gestures to calibrate both screens.");
+            else if(!live)msg=L.T("请保持面部可见，等待实时角度出现。","Keep your face in view until the live angle appears.");
+            else if(!cfg.Calibrated){
+                if(cfg.Left.HasValue && cfg.Right.HasValue){
+                    msg=L.T("左右朝向相差不足 6°，请拉开角度重新记录。","The angles are less than 6° apart. Turn farther and try again.");c=amber;
+                }else msg=!cfg.Left.HasValue?L.T("请先记录左屏，再记录右屏。","Set the left screen, then the right screen."):
+                    L.T("左屏已记录，请继续记录右屏。","Left screen saved. Now set the right screen.");
+            }else if(target<0){
+                msg=L.T("请面向左屏或右屏中央，确认朝向后即可预览翻页。","Face the center of either screen to preview page turns.");c=amber;
+            }else if(!tilt.HasValue){
+                msg=L.T("此屏幕缺少俯仰基准，请重新记录。","Set this screen again to save a neutral tilt.");c=amber;
+            }else if(Math.Abs(tilt.Value)>=cfg.GuideTilt){
+                msg=tilt.Value>0?L.T("已达到下一页角度。回正后可再次预览。","Next page angle reached. Level your head to try again."):
+                    L.T("已达到上一页角度。回正后可再次预览。","Previous page angle reached. Level your head to try again.");
+            }else{
+                bool up=tilt.Value<-.5;
+                double remaining=cfg.GuideTilt-(up?-tilt.Value:tilt.Value);
+                string degrees=(Math.Ceiling(remaining*10)/10).ToString("0.0")+"°";
+                msg=up?L.T("再抬头 "+degrees+" 可达到上一页角度。灵敏度可在「副屏攻略」调整。",
+                    "Tilt up "+degrees+" more for the previous page. Adjust sensitivity in Game guides."):
+                    L.T("再低头 "+degrees+" 可达到下一页角度。灵敏度可在「副屏攻略」调整。",
+                    "Tilt down "+degrees+" more for the next page. Adjust sensitivity in Game guides.");
+            }
+            Txt(msg,left,361,14,c,true,W-44,1);
+        }
+
+        void Calibrations(){
+            long now=Now;
+            bool live=master && Work && track.Valid(now) && now-track.Last<=CalibrationWindow.FreshMs &&
+                (ForCalibration || cfg.On("posture"));
+            int target=live?track.Target(cfg,now):-1;
+            double? tilt=target>=0?PreviewTilt:null;
+            Panel(X,84,W,324);
+            Txt(L.T("双屏校准","Screen calibration"),X+22,98,18,ink,true,W-210);
+            Txt(cfg.Calibrated?L.T("已校准","Calibrated"):L.T("尚未校准","Not calibrated"),X+W-178,101,14,cfg.Calibrated?green:muted,true,155,2);
+            Txt(L.T("点击记录后，面向对应屏幕中央并保持 3 秒。姿态不稳时最多延长 3 秒。","Select a screen and face its center for 3 seconds. Allow up to 3 extra seconds if you move."),
+                X+22,130,14,muted,false,W-44);
+            float displays=Math.Min(492,(W-60)*.53f),width=(displays-18)/2;
+            for(int i=0;i<2;i++){
+                int j=i;float x=X+22+i*(width+18);
+                bool recording=calibrating==i;
+                bool active=recording || (calibrating<0 && target==i);
+                Color stroke=active?green:C("526873");
+                Box(x,166,width,89,10,stroke);
+                Box(x+4,170,width-8,81,6,active?pale:bg);
+                Txt(i==0?L.T("左屏","Left screen"):L.T("右屏","Right screen"),x,182,17,active?green:ink,true,width,1);
+                double? v=i==0?cfg.Left:cfg.Right;
+                string label=recording?L.T("正在采样","Sampling"):v.HasValue?L.T("已记录  ","Saved  ")+v.Value.ToString("0.0")+"°":L.T("尚未记录","Not set");
+                Txt(label,x,214,13,recording?green:muted,recording,width,1);
+                Box(x+width/2-10,254,20,9,0,stroke);
+                Box(x+width/2-31,262,62,4,2,stroke);
+                Btn(CalibrationButton(i,i==0?L.T("记录左屏","Set left"):L.T("记录右屏","Set right"),now),
+                    x+(width-133)/2,284,133,()=>Calibrate(j),recording,calibrating<0||recording);
+            }
+            PosePreview(X+displays+38,W-displays-60,now,live,target,tilt);
+            CalibrationStatus(now,live,target,tilt);
+            Row(L.T("双屏智能滚动","Smart scrolling"),scrollFailed?L.T("暂不可用，保留原有滚轮行为","Unavailable. Your mouse wheel will scroll normally."):master && cfg.On("scroll") && secondary<0?L.T("请连接两台并排显示器","Connect two side-by-side screens."):L.T("鼠标留在办公窗口，转向另一屏并滚动。目标文档需覆盖屏幕中央。","Face the other screen and scroll. Keep the target document over the center of that screen."),420,()=>Toggle("scroll"),cfg.On("scroll"));
+            Row(L.T("转头切屏","Move pointer"),L.T("面向目标屏幕按 Ctrl + Alt + J 移动指针，独立于智能滚动。","Face a screen and press Ctrl + Alt + J to move the pointer there. Smart scrolling is optional."),510,()=>Toggle("jump"),cfg.On("jump"));
+            Panel(X,600,W,83);
+            Txt(L.T("坐姿提醒","Posture alerts"),X+20,613,16,ink,true,W-420);
+            Switch(X+W-64,630,cfg.On("posture"));Zone(X+W-74,621,65,42,L.T("坐姿提醒","Posture alerts"),()=>Toggle("posture"));
+            Txt(L.T("持续低头或靠近 20 秒才提醒。","Alerts after 20 seconds of leaning in or looking down."),X+20,642,13,muted,false,W-433);
+            Btn(CalibrationButton(2,L.T("记录正常坐姿","Set usual posture"),now),X+W-253,623,156,()=>Calibrate(2),true,calibrating<0||calibrating==2);
+            Txt(!cfg.Size.HasValue?L.T("未设定基准","No baseline"):!live || !cfg.On("posture")?L.T("已记录基准","Baseline saved"):track.Bad(cfg)?L.T("低头或偏近","Head down or close"):L.T("坐姿正常","Posture OK"),X+W-410,630,14,green,true,141,2);
         }
         void Moments(){
             Row(L.T("自动标记","Automatic markers"),L.T("游戏模式下识别明显张嘴或笑容，两次标记间隔至少 25 秒。","Gaming mode marks wide smiles and open-mouth reactions at least 25 seconds apart."),84,()=>Toggle("moments"),cfg.On("moments"));

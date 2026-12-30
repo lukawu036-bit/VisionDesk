@@ -10,8 +10,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using Timer=System.Windows.Forms.Timer;
-[assembly:System.Reflection.AssemblyVersion("0.3.1.0")]
-[assembly:System.Reflection.AssemblyFileVersion("0.3.1.0")]
+[assembly:System.Reflection.AssemblyVersion("0.4.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("0.4.0.0")]
 [assembly:System.Reflection.AssemblyProduct("VisionDesk")]
 namespace VisionDesk {
     internal partial class Host : Form {
@@ -113,12 +113,14 @@ namespace VisionDesk {
             base.OnResize(e);
             if(tray!=null && WindowState==FormWindowState.Minimized){
                 Hide();calibrating=-1;ReleaseArt();Apply();
+                BufferedGraphicsManager.Current.Invalidate();
             }
         }
         void UpdateTimer(){
             if(test || quitting)return;
             if(!Visible && !master && closing==null){timer.Stop();return;}
-            timer.Interval=master && Visible && page==1?300:master || closing!=null || Now<noticeUntil?850:3000;
+            bool preview=Visible && page==1 && Work && master && sensor!=null;
+            timer.Interval=preview?300:master || closing!=null || Now<noticeUntil?850:3000;
             timer.Start();
         }
         void Usage(){
@@ -132,12 +134,14 @@ namespace VisionDesk {
         void Tick(object sender,EventArgs e){
             if(quitting)return;
             if(master || remote)CheckSession(false);
-            if(closing!=null && closing.IsCompleted){closing=null;Apply();}
+            if(closing!=null && closing.IsCompleted){
+                closing=null;Apply();
+                if(sensor==null && !Visible)BufferedGraphicsManager.Current.Invalidate();
+            }
             if(master){
-                if(calibrating>=0 && Now>=captureAt){
-                    int side=calibrating;calibrating=-1;
-                    if(LocalSession())FinishCalibration(side);
-                }
+                if(calibrating>=0 && Now>=captureAt && (CalibrationSamples==3 || Now>=captureAt+3000)
+                    && LocalSession())FinishCalibration(calibrating);
+                if(card!=null && GuideNeedsMotion && motion.Expire(Now))ShowCurrentPage();
                 if((cfg.On("auto") || cfg.On("guide") || cfg.On("scroll")) && Now-latestContext>990){
                     latestContext=Now;
                     if(RefreshContext())Apply();
@@ -153,8 +157,15 @@ namespace VisionDesk {
                 }
                 if((cfg.On("photos") || cfg.On("warn")) && Now-lastRefresh>60000)RefreshPhotos();
             }
-            if(Visible && Now-lastUsage>=2900)Usage();
-            if(Visible)Invalidate();
+            if(Visible){
+                bool usageDue=Now-lastUsage>=2900;
+                bool expired=noticeUntil>0 && Now>=noticeUntil;
+                if(expired)noticeUntil=0;
+                if(usageDue)Usage();
+                // Other pages repaint on actions, state changes and the usage
+                // refresh. Only the dashboard and pose preview show live data.
+                if(usageDue || expired || (sensor!=null && (page==0 || (page==1 && Work))))Invalidate();
+            }
             UpdateTimer();
         }
         void Save(){guideDirty=false;if(!test && !cfg.Save()) Say(L.T("偏好无法写入本机，下次启动可能无法恢复。","Could not save preferences on this device."),true);}
@@ -174,7 +185,7 @@ namespace VisionDesk {
             if(master==value)return;
             master=value;
             track.Pause();
-            if(!master){CancelObs();password="";CancelShot();if(guideDirty)Save();}
+            if(!master){calibration.Reset();CancelObs();password="";CancelShot();if(guideDirty)Save();}
             else{
                 mode=cfg.Mode;
                 if(!test)RefreshContext();
@@ -224,7 +235,7 @@ namespace VisionDesk {
             if(sensor!=null){
                 sensor.Analyze=analyze;
                 sensor.Detail=detail;
-                sensor.Candidate=moment && ActivePhoto;
+                sensor.Candidate=moment && ActivePhoto && track.PendingMark;
                 sensor.Wide=(float)(cfg.Mouth>0.5?cfg.Mouth+0.15:0.99);
                 sensor.Eco=cfg.Eco;
                 if(start)sensor.Start(cfg.CameraName);
@@ -246,6 +257,8 @@ namespace VisionDesk {
             if(source!=sensor || !LocalSession())return;
             arrival=Now;
             bool marked=track.Update(s,Now,cfg,Work,Game);
+            source.Candidate=Game && cfg.On("moments") && ActivePhoto && track.PendingMark;
+            if(calibrating>=0 && arrival>=captureAt-1300)calibration.Add(s,arrival);
             AssistSample(s);
             if(track.BadSince>=0 && Now-track.BadSince>20000 && Now-track.LastWarn>180000){
                 track.LastWarn=Now;Say(L.T("你已持续低头或前倾 20 秒，试试调整坐姿。","You’ve been leaning in or looking down for 20 seconds. Sit back and reset."),true);
@@ -266,23 +279,6 @@ namespace VisionDesk {
             }
             base.WndProc(ref m);
         }
-        void Calibrate(int side){
-            if(calibrating>=0){calibrating=-1;Invalidate();return;}
-            if(!master || !Work || (side==2?!cfg.On("posture"):!CanCalibrate)){
-                Say(L.T("请开启总开关和对应功能，并切换至办公模式","Enable VisionDesk and the feature, then select Work mode."));return;
-            }
-            noticeUntil=0;calibrating=side;captureAt=Now+3000;Invalidate();
-        }
-        void FinishCalibration(int side){
-            if(!master || !Work || !track.Valid(Now) || (side==2?!cfg.On("posture"):!CanCalibrate)){
-                Say(L.T("请开启总开关和对应功能，在办公模式下保持面部可见","Enable the feature in Work mode and keep your face in view."));return;
-            }
-            if(side==0){cfg.Left=track.Yaw;cfg.LeftPitch=track.Pitch;}
-            else if(side==1){cfg.Right=track.Yaw;cfg.RightPitch=track.Pitch;}
-            else{cfg.Pitch=track.Pitch;cfg.Size=track.Size;cfg.Mouth=track.Smile;}
-            Save();Apply();
-            Say(side!=2 && cfg.Left.HasValue && cfg.Right.HasValue && !cfg.Calibrated?L.T("左右朝向太接近，请转头后重试","Directions are too close. Turn further and try again."):L.T("已记录当前姿态","Calibration saved."));
-        }
         void RefreshPhotos(){
             if(test)return;
             try{
@@ -295,7 +291,7 @@ namespace VisionDesk {
             }
             catch{issue=true;Say(L.T("照片目录无法读取，已暂停写入。","Cannot read the photo folder. Saving paused."));}
             lastRefresh=Now;
-            if(sensor!=null)sensor.Candidate=EnabledFeature("moments") && Game && ActivePhoto;
+            if(sensor!=null)sensor.Candidate=EnabledFeature("moments") && Game && ActivePhoto && track.PendingMark;
             if(waiting && !ActivePhoto){CancelShot();Apply();Say(full?L.T("空间不足，已取消拍照。","Not enough space. Photo canceled."):L.T("已取消拍照，请检查照片设置。","Photo canceled. Check photo settings."));}
         }
         void Quota(){CheckUsage(photos.Bytes,full);}

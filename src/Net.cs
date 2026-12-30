@@ -10,40 +10,65 @@ namespace VisionDesk
         public double Size,Yaw,Pitch,Jaw,Smile;
     }
 
-    // x64. The first 101 members have stable indices in the public OrtApi C ABI.
-    // A session owns its pinned input and all output buffers, reused until disposal.
+    // x64, single inference owner. Each session holds one OS loader reference.
+    // No function pointer may outlive the last reference to onnxruntime.dll.
     internal sealed class Net : IDisposable
     {
-        [DllImport("onnxruntime.dll", ExactSpelling=true)]
-        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        static extern P OrtGetApiBase();
+        // Zero-based indices in struct OrtApi (vendor/onnxruntime_c_api.h).
+        enum Slot {
+            GetErrorMessage=2, CreateEnv=3, DisableTelemetryEvents=6, CreateSession=7, Run=9,
+            CreateSessionOptions=10, DisableCpuMemArena=19, SetSessionGraphOptimizationLevel=23,
+            SetIntraOpNumThreads=24, SetInterOpNumThreads=25, SessionGetOutputCount=31,
+            SessionGetInputName=36, SessionGetOutputName=37, CreateTensorAsOrtValue=48,
+            GetTensorMutableData=51, GetTensorElementType=60, GetTensorShapeElementCount=64, GetTensorTypeAndShape=65,
+            AllocatorFree=76, GetAllocatorWithDefaultOptions=78, ReleaseEnv=92, ReleaseStatus=93,
+            ReleaseSession=95, ReleaseValue=96, ReleaseTensorTypeAndShapeInfo=99, ReleaseSessionOptions=100
+        }
+        const uint LOAD_LIBRARY_SEARCH_SYSTEM32=0x800;
+        [DllImport("kernel32.dll", ExactSpelling=true, CharSet=CharSet.Unicode, SetLastError=true)]
+        static extern P LoadLibraryExW(string path, P file, uint flags);
+        [DllImport("kernel32.dll", ExactSpelling=true, CharSet=CharSet.Ansi)]
+        static extern P GetProcAddress(P module,string name);
+        [DllImport("kernel32.dll", ExactSpelling=true)]
+        static extern bool FreeLibrary(P module);
+        delegate P ApiBase();
         delegate P Api(uint version);
         delegate P Env(int level, [MarshalAs(UnmanagedType.LPStr)] string name, out P env);
         delegate P New(out P value);
         delegate P With(P obj, int value);
         delegate P Call(P obj);
         delegate P Get(P obj, out P value);
+        delegate P GetTypeCode(P obj, out int value);
         delegate P Name(P session, long index, P allocator, out P name);
         delegate P Open(P env, [MarshalAs(UnmanagedType.LPWStr)] string file, P options, out P result);
-        delegate P Cpu(int kind,int memory,out P info);
-        delegate P Tensor(P cpu,P data,long length,long[] shape,long rank,int kind,out P tensor);
+        delegate P Tensor(P allocator,long[] shape,long rank,int kind,out P tensor);
         delegate P Infer(P net,P opts,P[] names,P[] inputs,long count,P[] outNames,long n,[In,Out] P[] outputs);
         delegate P Free(P allocator, P ptr);
         delegate void Release(P obj);
-        static readonly P api = ((Api)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(OrtGetApiBase()),typeof(Api)))(12);
-        static T Fn<T>(int index) where T:class
+        P module,api;
+        void LoadRuntime()
         {
+            module=LoadLibraryExW(Path.Combine(Environment.SystemDirectory,"onnxruntime.dll"),P.Zero,LOAD_LIBRARY_SEARCH_SYSTEM32);
+            if(module==P.Zero) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            P entry=GetProcAddress(module,"OrtGetApiBase");
+            if(entry!=P.Zero) {
+                P table=((ApiBase)Marshal.GetDelegateForFunctionPointer(entry,typeof(ApiBase)))();
+                api=((Api)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(table),typeof(Api)))(12);
+            }
             if(api==P.Zero) throw new NotSupportedException(L.T("系统识别组件版本过低","The system inference runtime is too old."));
-            return (T)(object)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(api, index*8),typeof(T));
         }
-        static void Check(P status)
+        T Fn<T>(Slot slot) where T:class
+        {
+            return (T)(object)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(api, (int)slot*P.Size),typeof(T));
+        }
+        void Check(P status)
         {
             if(status==P.Zero) return;
-            string error = Marshal.PtrToStringAnsi(Fn<Call>(2)(status));
-            Fn<Release>(93)(status);
+            string error = Marshal.PtrToStringAnsi(Fn<Call>(Slot.GetErrorMessage)(status));
+            Fn<Release>(Slot.ReleaseStatus)(status);
             throw new InvalidOperationException(error);
         }
-        static void Drop(int slot,ref P obj)
+        void Drop(Slot slot,ref P obj)
         {
             if(obj!=P.Zero) {Fn<Release>(slot)(obj); obj=P.Zero;}
         }
@@ -51,49 +76,60 @@ namespace VisionDesk
         readonly P[] inNames = new P[1], inputs = new P[1];
         P[] names,outputs,buffers;
         float[][] output;
-        public readonly float[] Input;
-        readonly Infer run;
-        GCHandle pin;
+        public readonly int Side;
+        public P Input {get;private set;}
+        Infer run;
         public Net(string filename, int side)
         {
-            P options=P.Zero, cpu=P.Zero, n;
+            if(side<1) throw new ArgumentOutOfRangeException("side");
+            int elements=checked(3*side*side);
+            Side=side;
+            P options=P.Zero, n;
             try {
-                Check(Fn<Env>(3)(3,"VisionDesk",out env));
-                Check(Fn<Call>(6)(env)); // No runtime telemetry.
-                Check(Fn<New>(10)(out options));
-                Check(Fn<With>(24)(options,1)); // Intra-op
-                Check(Fn<With>(25)(options,1)); // Inter-op
-                Check(Fn<Call>(19)(options));   // No idle CPU arena
-                Check(Fn<With>(23)(options,2)); // Extended graph optimization
-                var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"models",filename);
-                Check(Fn<Open>(7)(env,path,options,out session));
-                Check(Fn<New>(78)(out allocator));
-                Check(Fn<Name>(36)(session,0,allocator,out inNames[0]));
-                Check(Fn<Get>(31)(session,out n));
+                LoadRuntime();
+                Check(Fn<Env>(Slot.CreateEnv)(3,"VisionDesk",out env));
+                Check(Fn<Call>(Slot.DisableTelemetryEvents)(env));
+                try {
+                    Check(Fn<New>(Slot.CreateSessionOptions)(out options));
+                    Check(Fn<With>(Slot.SetIntraOpNumThreads)(options,1));
+                    Check(Fn<With>(Slot.SetInterOpNumThreads)(options,1));
+                    Check(Fn<Call>(Slot.DisableCpuMemArena)(options));
+                    Check(Fn<With>(Slot.SetSessionGraphOptimizationLevel)(options,99)); // ORT_ENABLE_ALL
+                    var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"models",filename);
+                    Check(Fn<Open>(Slot.CreateSession)(env,path,options,out session));
+                } finally { Drop(Slot.ReleaseSessionOptions,ref options); }
+                Check(Fn<New>(Slot.GetAllocatorWithDefaultOptions)(out allocator));
+                Check(Fn<Name>(Slot.SessionGetInputName)(session,0,allocator,out inNames[0]));
+                Check(Fn<Get>(Slot.SessionGetOutputCount)(session,out n));
                 int count=n.ToInt32();
                 names=new P[count]; outputs=new P[count]; buffers=new P[count];
                 output=new float[count][];
-                for(int i=0;i<count;i++) Check(Fn<Name>(37)(session,i,allocator,out names[i]));
-                Input=new float[3*side*side];
-                pin=GCHandle.Alloc(Input,GCHandleType.Pinned);
-                Check(Fn<Cpu>(69)(0,0,out cpu));
-                Check(Fn<Tensor>(49)(cpu,pin.AddrOfPinnedObject(),Input.Length*4,new long[]{1,3,side,side},4,1,out inputs[0]));
-                run=Fn<Infer>(9);
+                for(int i=0;i<count;i++) Check(Fn<Name>(Slot.SessionGetOutputName)(session,i,allocator,out names[i]));
+                // Allocate the input in the tensor, so ReleaseValue frees it immediately.
+                Check(Fn<Tensor>(Slot.CreateTensorAsOrtValue)(allocator,new long[]{1,3,side,side},4,1,out inputs[0]));
+                Check(Fn<Get>(Slot.GetTensorMutableData)(inputs[0],out n));
+                Input=n;
+                // Preserve the zero input of a newly constructed Net for standalone runs.
+                unsafe { float* p=(float*)Input; for(int i=0;i<elements;i++) p[i]=0; }
+                run=Fn<Infer>(Slot.Run);
             } catch {Dispose();throw;}
-            finally {Drop(100,ref options);Drop(94,ref cpu);}
         }
         public float[][] Run()
         {
+            if(run==null) throw new ObjectDisposedException("Net");
             Check(run(session,P.Zero,inNames,inputs,1,names,outputs.Length,outputs));
             for(int i=0;i<outputs.Length;i++) {
                 if(output[i]==null) {
                     P shape=P.Zero,n;
+                    int kind;
                     try {
-                        Check(Fn<Get>(65)(outputs[i],out shape));
-                        Check(Fn<Get>(64)(shape,out n));
+                        Check(Fn<Get>(Slot.GetTensorTypeAndShape)(outputs[i],out shape));
+                        Check(Fn<GetTypeCode>(Slot.GetTensorElementType)(shape,out kind));
+                        if(kind!=1) throw new InvalidDataException("Expected a float32 output tensor.");
+                        Check(Fn<Get>(Slot.GetTensorShapeElementCount)(shape,out n));
+                        Check(Fn<Get>(Slot.GetTensorMutableData)(outputs[i],out buffers[i]));
                         output[i]=new float[n.ToInt32()];
-                        Check(Fn<Get>(51)(outputs[i],out buffers[i]));
-                    } finally {Drop(99,ref shape);}
+                    } finally {Drop(Slot.ReleaseTensorTypeAndShapeInfo,ref shape);}
                 }
                 Marshal.Copy(buffers[i],output[i],0,output[i].Length);
             }
@@ -101,15 +137,26 @@ namespace VisionDesk
         }
         public void Dispose()
         {
-            if(outputs!=null) for(int i=0;i<outputs.Length;i++) Drop(96,ref outputs[i]);
-            Drop(96,ref inputs[0]);
-            if(pin.IsAllocated) pin.Free();
-            if(allocator!=P.Zero) {
-                if(inNames[0]!=P.Zero) Check(Fn<Free>(76)(allocator,inNames[0]));
-                if(names!=null) foreach(P name in names) if(name!=P.Zero) Check(Fn<Free>(76)(allocator,name));
-                allocator=P.Zero;
+            if(module==P.Zero) return;
+            run=null;
+            Input=P.Zero;
+            output=null;
+            if(outputs!=null) for(int i=0;i<outputs.Length;i++) Drop(Slot.ReleaseValue,ref outputs[i]);
+            Drop(Slot.ReleaseValue,ref inputs[0]);
+            try {
+                if(allocator!=P.Zero) {
+                    var free=Fn<Free>(Slot.AllocatorFree);
+                    if(inNames[0]!=P.Zero) Check(free(allocator,inNames[0]));
+                    if(names!=null) foreach(P name in names) if(name!=P.Zero) Check(free(allocator,name));
+                    allocator=P.Zero;
+                }
+            } finally {
+                Drop(Slot.ReleaseSession,ref session);
+                Drop(Slot.ReleaseEnv,ref env);
+                api=P.Zero;
+                FreeLibrary(module);
+                module=P.Zero;
             }
-            Drop(95,ref session);Drop(92,ref env);
         }
     }
 }

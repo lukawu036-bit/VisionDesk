@@ -185,7 +185,9 @@ namespace VisionDesk
             t.Update(open, 600, s, true, false);
             Check(!t.Update(open, 800, s, true, false), "no game marker at work");
             Check(!t.Update(open, 1000, s, false, true) && !t.Update(open, 1159, s, false, true), "debounce");
+            Check(t.PendingMark, "only a pending highlight needs a candidate image");
             Check(t.Update(open, 1160, s, false, true), "sustained jaw opening marks once");
+            Check(!t.PendingMark, "a held expression no longer needs a candidate image");
             bool repeated = false;
             for (int at = 2160; at <= 28160; at += 1000)
                 repeated |= t.Update(open, at, s, false, true);
@@ -196,10 +198,12 @@ namespace VisionDesk
             t.Update(neutral, 28960, s, false, true);
             t.Update(open, 29160, s, false, true);
             Check(!t.Update(open, 29360, s, false, true), "re-armed but still on cooldown");
+            Check(!t.PendingMark, "avoid image copies during cooldown");
             t.Pause();
             t.Update(neutral, 53000, s, false, true);
             t.Update(open, 53500, s, false, true);
             Check(!t.Update(open, 53759, s, false, true), "pause cannot bypass cooldown");
+            Check(t.PendingMark, "request the image before the first eligible sample");
             Check(t.Update(open, 53760, s, false, true), "25 second cooldown boundary");
 
             t = new Tracking();

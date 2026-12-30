@@ -1,4 +1,4 @@
-# VisionDesk 0.3.1 development and packaging
+# VisionDesk 0.4.0 development and packaging
 
 [English user guide](README.en.md) · [简体中文使用指南](README.zh-CN.md) · [Guide integration](guides-api.en.md) · [攻略接入指南](guides-api.md)
 
@@ -42,10 +42,13 @@ These workloads reuse a still image. They exclude real camera capture, driver co
 - `Host.cs` owns mode changes, resource lifetimes and session checks. Exercise each individual switch, the master switch and remote-session shutdown. Absence only pauses the timer. Do not add system locking, sleep, muting, network changes or automatic window actions to that path.
 - Put both interface labels in `L.T(zh, en)`. `Language.cs` reads `language.txt` once at startup. The packages share one binary and use `zh-CN` or `en-US`. The selected package supplies the matching `guides` folder. Both editions share the current Windows account's local data. Run only one edition at a time.
 - `Dashboard.cs`, `GuidePanel.cs`, `Menus.cs` and `Paint.cs` handle interaction and layout. Check both languages and keyboard navigation. The dashboard fits ten feature switches. Add scrolling or pagination before adding more.
-- `Camera.cs` uses visible-light cameras. `Sensing.cs` keeps one pending delivery and adjusts sampling to active features. `Face.cs` loads the mesh on demand and `Net.cs` reuses tensor buffers. Release the camera and models when sensing stops. Keep frames out of logs.
+- `Camera.cs` uses visible-light cameras. `Sensing.cs` keeps one pending delivery. Near a page turn it samples more frequently for up to 480 ms. A sustained tilt cannot extend this burst. `Face.cs` releases the mesh after five seconds without a face. `Net.cs` writes directly to a reused tensor and holds one Windows loader reference to the system runtime per session. Release the session and its native buffers before releasing that reference. Keep frames out of logs.
+- `ResourceTests.cs` exercises pending image disposal with synthetic frames and a simulated UI queue. On hosts with the system ONNX Runtime it also checks load failures, repeated model lifecycles, overlapping inference sessions and shutdown from a worker thread.
 - `PhotoStore.cs` saves only with permission. The photo quota applies even if warnings are disabled. `Replay.cs` talks only to local OBS on port 4455. Keep credentials in memory.
 - `WheelRouter.cs` routes real vertical wheel events only between supported office windows on opposite monitors. It starts its callback on demand. Invalidate stale directions immediately, release the hook when routing ends and leave pointer position and focus untouched.
-- `Assistants.cs` manages game selection and guide pages. `GuideWindow.cs` keeps the game in focus. `GuideMotion.cs` requires a return to neutral between page turns. `GuideUpdates.cs` watches only while a guide is displayed. Add written content through JSON. Compile a new `IGameGuideProvider` into the application only when a different source is needed.
+- `Calibration.cs` keeps three fresh numeric poses and commits their median only when steady and sufficiently separated from the other display. The preview uses the saved pitch for the current screen. A user can try an angle in Work mode without turning a guide page.
+- `Assistants.cs` manages game selection and guide pages. `GuideWindow.cs` keeps the game in focus. `GuideMotion.cs` checks raw head direction alongside the filtered target. It allows up to 620 ms of uncertain direction after a confirmed look. A turn still needs two compatible readings at least 220 ms apart, followed by a cooldown and a return to neutral before another turn. Tests cover sampling at 4 and 7 Hz, missing faces, direction changes and all four thresholds.
+- `GuideUpdates.cs` watches only while a guide is displayed. Add written content through JSON. Compile a new `IGameGuideProvider` into the application only when a different source is needed.
 
 ## Release review
 

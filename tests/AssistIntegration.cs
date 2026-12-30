@@ -13,7 +13,8 @@ namespace VisionDesk {
             Action<bool,string> verify=delegate(bool ok,string label){ if(!ok)throw new Exception(label);checks++;};
             var old=new JavaScriptSerializer().Deserialize<Settings>("{\"Version\":1,\"Left\":-18,\"Right\":6,\"Switches\":{\"photos\":true,\"timer\":false}}");
             old.Normalize();
-            verify(!old.On("scroll") && !old.On("guide") && old.GuideMotion,"new features opt-in");
+            verify(!old.On("scroll") && !old.On("guide") && old.GuideMotion && old.GuideTilt==8,"opt-in and legacy defaults");
+            old.GuideTilt=2;old.Normalize();verify(old.GuideTilt==8,"bad sensitivity restored");
             verify(old.Calibrated && old.On("photos") && !old.On("timer"),"old calibration, prefs");
             var l=new Rectangle(-2560,0,2560,1440);
             var r=new Rectangle(0,0,2560,1440);
@@ -23,14 +24,56 @@ namespace VisionDesk {
             foreach(var f in Feature.All)cfg.Switches[f.Key]=false;
             page=1;SetMaster(true);secondary=0;Toggle("scroll");
             verify(!bound && CanCalibrate && ForCalibration && !cfg.Calibrated,"scroll independent of jump");
-            track.Update(new Sample{Present=true,Size=.3,Smile=.6,Yaw=-26,Pitch=-5},Now,cfg,true,false);
-            FinishCalibration(0);track.Pause();
-            track.Update(new Sample{Present=true,Size=.3,Smile=.6,Yaw=5,Pitch=4},Now,cfg,true,false);
-            FinishCalibration(1);
+            Func<double,double,Sample> pose=(yaw,pitch)=>new Sample{Present=true,Size=.3,Smile=.6,Yaw=yaw,Pitch=pitch};
+            Action<int,double,double> record=(side,yaw,pitch)=>{
+                track.Pause();Calibrate(side);
+                long t=Now;
+                var current=pose(yaw,pitch);
+                calibration.Add(pose(yaw-1,pitch+1),t-500);
+                calibration.Add(pose(yaw+1,pitch-1),t-250);
+                calibration.Add(current,t);
+                track.Update(current,t,cfg,true,false);
+                verify(CalibrationSamples==3,"three steady frames");
+                FinishCalibration(side);
+            };
+            record(0,-26,-5);
+            record(1,5,4);
             verify(cfg.Left==-26 && cfg.Right==5 && cfg.Calibrated && cfg.LeftPitch==-5 && cfg.RightPitch==4 && !bound,"independent dual calibration");
+            record(0,4,-16);
+            verify(cfg.Left==-26 && cfg.LeftPitch==-5 && cfg.Right==5,"reject overlapping calibration");
+            var window=new CalibrationWindow();
+            window.Add(pose(-20,0),0);window.Add(pose(-9,2),240);
+            verify(window.Count(240)==1 && window.Unsteady(240),"unstable observation");
+            window.Add(new Sample(),500);verify(window.Count(500)==0,"missing sample");
+            window.Add(pose(-20,1),600);window.Add(pose(-20,3),790);window.Add(pose(-20,2),940);
+            verify(!window.Commit(cfg,1,1700) && cfg.Right==5,"reject stale observations");
+            window.Add(pose(Double.NaN,2),1750);verify(window.Count(1750)==0,"invalid values");
+            track.Pause();
+            // The tracker uses a negative start time for an unarmed direction.
+            System.Threading.Thread.Sleep((int)Math.Max(0,350-Now));
+            track.Update(pose(-26,-14),Now-320,cfg,true,false);
+            track.Update(pose(-26,-14),Now,cfg,true,false);
+            verify(PreviewTilt==9 && cfg.GuideTilt==8,"relative nod preview");
+            noticeUntil=0;
+            using(var capture=new Bitmap(1060,704)){
+                using(var g=Graphics.FromImage(capture))Draw(g,capture.Size);
+                capture.Save(Path.Combine(build,"CalibrationReady.png"),ImageFormat.Png);
+                Calibrate(0);calibration.Add(pose(-26,-6),Now-250);calibration.Add(pose(-26,-5),Now);
+                using(var g=Graphics.FromImage(capture))Draw(g,capture.Size);
+                capture.Save(Path.Combine(build,"CalibrationProgress.png"),ImageFormat.Png);
+                Calibrate(0);
+            }
+            verify(calibrating<0 && CalibrationSamples==0 && cfg.Left==-26,"cancel keeps values");
             Toggle("scroll");Toggle("guide");
             verify(CanCalibrate && !GuideOn && !ScreenTracking,"guide independent");
             Go(5);
+            using(var capture=new Bitmap(1060,704)){
+                using(var g=Graphics.FromImage(capture))Draw(g,capture.Size);
+                foreach(int angle in new[]{6,10,13,8}){
+                    hits.Find(z=>z.Caption==angle+"°").Click();
+                    verify(cfg.GuideTilt==angle && !motion.Bright,"adjust sensitivity "+angle);
+                }
+            }
             verify(guides.All.Length>=14 && guides.Errors==0,"shipped profiles");
             detected=guides.Find("StardewModdingAPI").Id;mode="game";Apply();
             verify(GuideOn && GuideNeedsMotion && !cfg.On("jump") && !cfg.On("scroll") && !bound,"guide only");
@@ -44,7 +87,7 @@ namespace VisionDesk {
             StepGuide(-1);
             var persisted=new JavaScriptSerializer().Serialize(cfg);
             var roundtrip=new JavaScriptSerializer().Deserialize<Settings>(persisted);
-            roundtrip.Normalize();verify(roundtrip.GuidePages["cs2"]==2 && roundtrip.On("guide"),"bookmark persisted");
+            roundtrip.Normalize();verify(roundtrip.GuidePages["cs2"]==2 && roundtrip.On("guide") && roundtrip.GuideTilt==8,"bookmark and sensitivity persisted");
             cfg.GuideMotion=false;verify(GuideOn && !GuideNeedsMotion,"manual guide without camera");
             cfg.GuideMotion=true;remote=true;Apply();
             verify(!GuideOn && !ScreenTracking && !bound && wheel==null && card==null,"remote pause");

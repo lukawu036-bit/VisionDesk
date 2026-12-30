@@ -1,2 +1,2 @@
-ab53a5f133fd6ac99b93d9a3c5c8532c1c042714e6321729f502cd100d831773  VisionDesk-win-x64-zh-CN.zip
-2f78b6c5dd289585d1412aa544d8c9d6fbb225e2fc0c6ca8f0103144f0f8ee2b  VisionDesk-win-x64-en-US.zip
+584abea484ceebdd5d678b6f0ecfbfd59469aabb60e322cb4a8b728eceb54705  VisionDesk-win-x64-zh-CN.zip
+e64f3174cbab9925ef4fd1b4a66fbb40aa2a618c0cda5ab1439f53359fd13fbb  VisionDesk-win-x64-en-US.zip

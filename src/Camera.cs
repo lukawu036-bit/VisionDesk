@@ -90,11 +90,12 @@ namespace VisionDesk
 
         private void OnFrame(object sender, NewFrameEventArgs args)
         {
-            if (disposed || Volatile.Read(ref failed) != 0) return;
+            var consume = process;
+            if (disposed || consume == null || Volatile.Read(ref failed) != 0) return;
             // Borrow AForge's bitmap only for this callback. The worker decides
             // whether this frame is due, without a clone, queue or disk copy.
             callbackOwner = this;
-            try { process(args.Frame); }
+            try { consume(args.Frame); }
             catch (Exception ex) { Fail(L.T("处理摄像头画面时出错。","Camera frame error. ") + ex.Message); }
             finally { callbackOwner = null; }
         }
@@ -115,8 +116,9 @@ namespace VisionDesk
             // Never join the capture thread inside a DirectShow event.
             ThreadPool.QueueUserWorkItem(delegate
             {
-                if (disposed) return;
-                try { report(message); }
+                var notify = report;
+                if (disposed || notify == null) return;
+                try { notify(message); }
                 finally { Dispose(); }
             });
         }
@@ -126,20 +128,43 @@ namespace VisionDesk
             VideoCaptureDevice device;
             lock (gate)
             {
-                if (disposed) return;
+                if (disposed)
+                {
+                    // An error handler can already be stopping this graph. Let
+                    // another Start wait for the previous device to be released.
+                    while (source != null && callbackOwner != this) Monitor.Wait(gate);
+                    return;
+                }
                 disposed = true;
                 device = source;
-                source = null;
+                process = null;
+                report = null;
             }
             if (device == null) return;
-            device.NewFrame -= OnFrame;
-            device.VideoSourceError -= OnSourceError;
-            device.PlayingFinished -= OnFinished;
-            device.SignalToStop();
             if (callbackOwner == this)
-                ThreadPool.QueueUserWorkItem(delegate { device.WaitForStop(); });
+                ThreadPool.QueueUserWorkItem(delegate { CloseDevice(device); });
             else
+                CloseDevice(device);
+        }
+
+        private void CloseDevice(VideoCaptureDevice device)
+        {
+            try
+            {
+                device.NewFrame -= OnFrame;
+                device.VideoSourceError -= OnSourceError;
+                device.PlayingFinished -= OnFinished;
+                device.SignalToStop();
                 device.WaitForStop();
+            }
+            finally
+            {
+                lock (gate)
+                {
+                    source = null;
+                    Monitor.PulseAll(gate);
+                }
+            }
         }
     }
 }

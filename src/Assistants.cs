@@ -102,7 +102,12 @@ namespace VisionDesk {
         }
         void CloseGuide(){
             if(updates!=null){updates.Dispose();updates=null;}
-            if(card!=null){var old=card;card=null;old.Dispose();}
+            if(card!=null){
+                var old=card;card=null;old.Dispose();
+                // The shared WinForms buffer keeps the largest painted surface.
+                // A high-DPI guide can be substantially larger than the dashboard.
+                BufferedGraphicsManager.Current.Invalidate();
+            }
             showing="";motion.Reset();
         }
         void OpenGuideLink(){
@@ -110,6 +115,27 @@ namespace VisionDesk {
             var data=SelectedGuide();
             if(data==null || data.Id!=showing)return;
             if(!GuideLink.OpenOnClick(data.Pages[PageOf(data)].Url))Say(L.T("无法打开资料，请检查链接和默认浏览器。","Cannot open the page. Check the link and default browser."),true);
+        }
+        int GuideHintState{
+            get{
+                if(!motion.Bright)return 0;
+                if(!motion.Tracking)return 1;
+                if(!motion.Armed)return 2;
+                if(motion.Progress>0)return motion.Tilt>0?3:4;
+                return 5;
+            }
+        }
+        string GuideHint(){
+            if(!cfg.GuideMotion)return L.T("手动阅读 · 用卡片按钮或滚轮翻页","Use the card buttons or mouse wheel to turn pages.");
+            if(!cfg.Calibrated)return L.T("手动阅读 · 请先在办公模式校准双屏","Calibrate both displays in Work mode for gestures.");
+            switch(GuideHintState){
+                case 0:return L.T("看向本屏提亮攻略卡","Look at this display to brighten the guide.");
+                case 1:return L.T("请看向卡片中央，保持面部可见","Face the guide and keep your face in view.");
+                case 2:return L.T("请平视卡片中央，回正后再翻页","Level your head before turning another page.");
+                case 3:return L.T("保持低头片刻 · 下一页","Hold this tilt to advance.");
+                case 4:return L.T("保持抬头片刻 · 上一页","Hold this tilt to go back.");
+                default:return L.T("低头下一页 · 抬头上一页 · 保持约半秒","Tilt down for next, up for previous. Hold briefly.")+"  "+cfg.GuideTilt+"°";
+            }
         }
         void ShowCurrentPage(){
             if(!GuideOn || test || guideArea.IsEmpty)return;
@@ -124,9 +150,7 @@ namespace VisionDesk {
             if(showing!=info.Id){showing=info.Id;motion.Reset();}
             int n=PageOf(info);
             var p=info.Pages[n];var uri=GuideLink.Check(p.Url);
-            string hint=!cfg.GuideMotion?L.T("手动阅读 · 用卡片按钮或滚轮翻页","Use the card buttons or mouse wheel to turn pages."):!cfg.Calibrated?L.T("手动阅读 · 在办公模式校准后可转头翻页","Calibrate in Work mode to turn pages with head gestures."):
-                motion.Bright?L.T("低头下一页，抬头上一页 · 保持片刻后回正","Tilt down to advance or up to go back. Hold briefly, then level your head."):L.T("看向本屏提亮攻略卡","Look at this screen to brighten the card.");
-            card.Present(guideArea,info.Name,p.Title,p.Text,uri==null?"":uri.Host,n,info.Pages.Length,!GuideNeedsMotion || motion.Bright,hint);
+            card.Present(guideArea,info.Name,p.Title,p.Text,uri==null?"":uri.Host,n,info.Pages.Length,!GuideNeedsMotion || motion.Bright,GuideHint());
         }
         void SyncAssistants(){
             bool canRoute=EnabledFeature("scroll") && Work && cfg.Calibrated && secondary>=0 &&
@@ -159,11 +183,13 @@ namespace VisionDesk {
                 scrollFailed=!wheel.Active || wheel.Unavailable;
             }
             if(card!=null && GuideNeedsMotion){
-                bool wasBright=motion.Bright;
-                int step=motion.Sample(aim==secondary && frame.Present && frame.Smile>0,frame.Pitch,
-                    secondary==0?cfg.LeftPitch:cfg.RightPitch,Now);
+                int prior=GuideHintState;
+                int step=motion.Update(aim,secondary,frame.Present && frame.Smile>0 && calibrating<0,
+                    frame.Yaw,frame.Pitch,secondary==0?cfg.Left.Value:cfg.Right.Value,
+                    secondary==0?cfg.Right.Value:cfg.Left.Value,secondary==0?cfg.LeftPitch:cfg.RightPitch,cfg.GuideTilt,Now);
+                if(motion.RequestBurst && sensor!=null)sensor.SampleGesture();
                 if(step!=0)StepGuide(step);
-                else if(motion.Bright!=wasBright)ShowCurrentPage();
+                else if(prior!=GuideHintState)ShowCurrentPage();
             }
         }
         void ChooseGuide(){

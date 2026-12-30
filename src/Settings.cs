@@ -51,13 +51,14 @@ namespace VisionDesk
         public double? RightPitch {get;set;}
         public string GuideId {get;set;}
         public bool GuideMotion {get;set;}
+        public int GuideTilt {get;set;}
         public Dictionary<string,int> GuidePages {get;set;}
         public double? Size {get;set;}
         public double Pitch {get;set;}
         public double Mouth {get;set;}
         public Settings(){
             Version=2; Limit=100; CameraName=""; Mode="work"; Eco=true;
-            GuideId=""; GuideMotion=true; GuidePages=new Dictionary<string,int>();
+            GuideId=""; GuideMotion=true; GuideTilt=8; GuidePages=new Dictionary<string,int>();
             Switches=new Dictionary<string,bool>();
             History=new List<Mark>();
         }
@@ -65,6 +66,7 @@ namespace VisionDesk
         public bool Calibrated {get{return Left.HasValue && Right.HasValue && Math.Abs(Left.Value-Right.Value)>=6;}}
         public void Normalize(){
             if(Version<2)Version=2;
+            if(GuideTilt!=6 && GuideTilt!=8 && GuideTilt!=10 && GuideTilt!=13)GuideTilt=8;
             if(GuideId==null || GuideId.Length>100)GuideId="";
             if(GuidePages==null)GuidePages=new Dictionary<string,int>();
             if(Switches==null) Switches=new Dictionary<string,bool>();
@@ -102,8 +104,13 @@ namespace VisionDesk
         public long Elapsed, Seen=-10000, Last=-10000, Since=-1, BadSince=-1, LastWarn=-600000;
         long excited=-1, lastMark=-30000;
         bool armed=true;
+        // Marking always needs a second observation. Only that next frame can
+        // become a saved photo, even if the expression lasts through cooldown.
+        // A gap of 1.4 s breaks the sequence. Earlier frames during the
+        // 25 s cooldown therefore cannot lead to a photo on the next sample.
+        public bool PendingMark {get{return armed && excited>=0 && Last-lastMark>=25000-1400;}}
         public double Yaw,Pitch,Size,Smile;
-        public bool Valid(long now) {return now-Seen<1350 && Last==Seen && Smile>0;}
+        public bool Valid(long now) {return now>=Seen && now-Seen<1350 && Last==Seen && Smile>0;}
         public bool Present(long now) {return now-Seen<2400;}
         public bool Bad(Settings s) {return s.Size.HasValue && (Size>s.Size.Value*1.28 || Pitch<s.Pitch-17);}
         public int Target(Settings s,long now){

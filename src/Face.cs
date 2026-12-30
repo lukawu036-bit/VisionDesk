@@ -77,9 +77,12 @@ namespace VisionDesk
 
         // Bilinear sampling into the reused planar input, with zero-padded borders.
         // No intermediate large RGB image, mirrored frame, or rotated bitmap.
-        static unsafe void Fill(BitmapData data, int bpp, float[] dest, int n,
+        static unsafe void Fill(BitmapData data, int bpp, Net net,
             double cx, double cy, double side, double angle)
         {
+            if (net.Input == IntPtr.Zero) throw new ObjectDisposedException("Face");
+            float* dest = (float*)net.Input;
+            int n = net.Side;
             int plane = n * n;
             float scale = n == 128 ? 2f / 255f : 1f / 255f;
             float black = n == 128 ? -1f : 0f;
@@ -143,7 +146,7 @@ namespace VisionDesk
 
         public Sample Read(Bitmap frame, bool detail)
         {
-            if (!detail && mesh != null) { mesh.Dispose(); mesh = null; }
+            if (!detail) ReleaseMesh();
             if (frame == null) throw new ArgumentNullException("frame");
             var result = new Sample();
             int width = frame.Width, height = frame.Height;
@@ -153,7 +156,7 @@ namespace VisionDesk
             try
             {
                 double size = Math.Max(width, height), scale = size / 128.0;
-                Fill(data, bpp, detector.Input, 128, width * 0.5, height * 0.5, size, 0);
+                Fill(data, bpp, detector, width * 0.5, height * 0.5, size, 0);
                 Box box;
                 if (!Detect(detector.Run(), out box)) return result;
                 double x = (box.X - 64) * scale + width * 0.5;
@@ -163,7 +166,7 @@ namespace VisionDesk
                 result.Size = Math.Min(1, box.W * scale / width);
                 if (!detail) return result;
                 if (mesh == null) mesh = new Net("face_mesh_Nx3x192x192.onnx", 192);
-                Fill(data, bpp, mesh.Input, 192, x, y, Math.Max(box.W, box.H) * scale * 1.5,
+                Fill(data, bpp, mesh, x, y, Math.Max(box.W, box.H) * scale * 1.5,
                     Math.Atan2(box.EyeY, box.EyeX));
             }
             finally { frame.UnlockBits(data); }
@@ -172,10 +175,16 @@ namespace VisionDesk
             return result;
         }
 
+        // Presence detection can continue when a detailed session has been idle.
+        internal void ReleaseMesh()
+        {
+            if (mesh != null) { mesh.Dispose(); mesh = null; }
+        }
+
         public void Dispose()
         {
-            if (mesh != null) mesh.Dispose();
-            detector.Dispose();
+            try { ReleaseMesh(); }
+            finally { detector.Dispose(); }
         }
     }
 }

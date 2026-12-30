@@ -10,6 +10,7 @@ $cases=[ordered]@{
     Signals='DesktopSignals'
     Replay='Replay'
     Face='Face','Net'
+    Resource='Sensing','Face','Net'
     Wheel='WheelRouter','DesktopSignals'
     Guide='GuideCatalog','GuideLink'
     Assistant='GuideMotion','GuideLink','GuideUpdates'
@@ -18,6 +19,7 @@ New-Item -Path .\build\models -ItemType Directory -Force | Out-Null
 Copy-Item .\vendor\models\* -Destination .\build\models -Force
 foreach ($case in $cases.Keys) {
     if ("$case" -eq 'Face' -and !(Test-Path .\tests\FaceSample.jpg)) { Write-Output 'SKIP: optional FaceSample.jpg is absent.'; continue }
+    if ("$case" -eq 'Face' -and !(Test-Path (Join-Path ([Environment]::SystemDirectory) 'onnxruntime.dll'))) { Write-Output 'SKIP: system onnxruntime.dll is absent.'; continue }
     $exe="build\$($case)Tests.exe"
     $sources=@($cases[$case] | ForEach-Object { "src\$_.cs" })
     & $csc @flags "/out:$exe" @sources src\Language.cs "tests\$($case)Tests.cs"

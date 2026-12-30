@@ -1,4 +1,4 @@
-# VisionDesk 0.3.1 user guide
+# VisionDesk 0.4.0 user guide
 
 VisionDesk uses a color webcam to estimate when you're at your desk and which screen you're facing. Scroll a reference document while typing on another screen, turn a game guide page with a nod, or just track time at your desk. **The master switch is off every time you start the app. Stepping away pauses the timer. VisionDesk never locks your PC.**
 
@@ -27,7 +27,11 @@ Some third-party remote control tools share the local console. Windows may repor
 
 ### Calibrate left and right
 
-Turn on Master and choose Work. Enable **Smart scrolling**, **Move pointer** or **Game guides** with guide gestures. In **Calibration**, select **Set left** and turn toward the center of your left monitor during the three-second countdown. Repeat with **Set right**. The two angles must differ by at least 6°. Recalibrate after moving your chair, camera or displays.
+Turn on Master and choose Work. Enable **Smart scrolling**, **Move pointer** or **Game guides** with guide gestures. In **Calibration**, select **Set left**. During the three-second countdown, turn to face the center of the left screen and hold your head level until the reading is saved. Repeat with **Set right**.
+
+VisionDesk takes the median of three consecutive steady readings. It waits up to about three more seconds if you are still moving. If the readings remain unsteady or the two directions differ by less than 6°, your previous value stays in place. Recalibrate after moving your chair, camera or displays.
+
+Check the detected screen in **Live preview**, then tilt your head up or down. The meter shows your angle relative to neutral and the page turn threshold. You can practice here without turning any guide pages.
 
 ### Scroll the other screen
 
@@ -51,7 +55,8 @@ The destination app must handle background wheel messages. Elevated windows, rea
 
 1. Turn on Master and **Game guides**. When Auto mode recognizes a game, the guide appears on the opposite screen. You can also choose Gaming manually and select a title in **Game guides**. **General Tips** is the fallback for an unmatched game.
 2. Use the card buttons or roll the wheel over the card to turn pages. VisionDesk remembers the page for each game. Closing the card disables Game guides. Selecting **Open link** launches your default browser, which may take focus.
-3. For hands-free reading, calibrate both screens in Work mode, return to Gaming and turn on **Guide gestures**. Face the guide briefly to brighten it. Tilt your head down for about half a second for the next page or up for the previous one. Return to neutral after each turn. Looking back at your game dims the card. The display brightness stays unchanged.
+3. For hands-free reading, calibrate both screens in Work mode, return to Gaming and turn on **Guide gestures**. Face the center of the guide with your head level. Wait for the card to brighten and show the tilt instructions. Tilt down for about half a second for the next page or up for the previous one. Each gesture turns one page. Level your head before the next turn. The guide tolerates a brief loss of direction. It cannot turn a page while your face is missing. Looking back at your game dims the card. The display brightness stays unchanged.
+   - **Page turn sensitivity** in **Game guides** applies to both directions. Start at **8°**. Try **6°** if a comfortable nod falls short, or **10°** or **13°** if the guide turns pages while you read.
 4. Turn off Guide gestures to read with buttons and the wheel alone. Manual reading needs no camera, although other active features such as Desk timer or Game highlights can still use it.
 
 The package includes 43 pages across General Tips and 13 games. These cover Stardew Valley, Assetto Corsa, F1 24, Cyberpunk 2077, Clair Obscur: Expedition 33, Red Dead Redemption 2, Counter-Strike 2, Apex Legends, Aimlabs, Ready or Not, Split Fiction, 007 First Light and Phantom Blade Zero.
@@ -77,7 +82,9 @@ In **Photos**, select **Open folder**, move or delete unwanted photos yourself, 
 
 Camera analysis runs locally. VisionDesk never uploads camera frames. It writes a photo to disk only when **Save photos** is enabled. Head direction and relative distance are estimates. The app does not verify identity or track exact gaze.
 
-**Efficiency mode** is on by default. It analyzes about two frames per second for presence alone, four for pose or expressions, and one after about five seconds without a face. The dashboard shows the app's working set and CPU use as a share of total system capacity.
+**Efficiency mode** is on by default. It analyzes about two frames per second for presence alone and four for pose or expressions. When you start a page turn, sampling speeds up for less than half a second. After about five seconds without a face, VisionDesk releases the detailed face model and samples about once per second. The dashboard shows the app's working set and CPU use as a share of total system capacity.
+
+When you switch off Master or the last feature that needs the camera, VisionDesk stops capture in the background and releases the inference models and pending images. An open window and system components still use some memory.
 
 If no frames arrive, check Windows camera access for desktop apps, close other apps using the webcam exclusively and select a color camera under **Settings**. Switching cameras turns Master off and resets calibration. Turn Master back on and recalibrate.
 
